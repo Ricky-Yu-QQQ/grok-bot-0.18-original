@@ -1,0 +1,26 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node@10.17.0/node_modules/@sentry/node/build/esm/integrations/tracing/firebase/otel/firebaseInstrumentation.js
+var DefaultFirebaseInstrumentationConfig = {};
+var firestoreSupportedVersions = [">=3.0.0 <5"];
+var FirebaseInstrumentation = class extends import_instrumentation22.InstrumentationBase {
+  constructor(config5 = DefaultFirebaseInstrumentationConfig) {
+    super("@sentry/instrumentation-firebase", SDK_VERSION, config5);
+  }
+  /**
+   * sets config
+   * @param config
+   */
+  setConfig(config5 = {}) {
+    super.setConfig({ ...DefaultFirebaseInstrumentationConfig, ...config5 });
+  }
+  /**
+   *
+   * @protected
+   */
+  // eslint-disable-next-line @typescript-eslint/naming-convention
+  init() {
+    const modules = [];
+    modules.push(patchFirestore(this.tracer, firestoreSupportedVersions, this._wrap, this._unwrap, this.getConfig()));
+    return modules;
+  }
+};
+

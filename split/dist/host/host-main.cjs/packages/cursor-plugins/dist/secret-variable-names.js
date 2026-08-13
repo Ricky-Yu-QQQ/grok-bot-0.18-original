@@ -1,0 +1,23 @@
+// ../packages/cursor-plugins/dist/secret-variable-names.js
+function toSegments(name17) {
+  return name17.replace(/([a-z\d])([A-Z])/g, "$1_$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2").replace(/[^a-z\d]+/gi, "_").toUpperCase().split("_").filter((segment) => segment.length > 0);
+}
+function isSecretPluginVariableName(name17) {
+  return toSegments(name17).some((segment) => SECRET_WORDS.has(segment));
+}
+var SECRET_WORDS;
+var init_secret_variable_names = __esm({
+  "../packages/cursor-plugins/dist/secret-variable-names.js"() {
+    "use strict";
+    SECRET_WORDS = /* @__PURE__ */ new Set([
+      "CREDENTIAL",
+      "CREDENTIALS",
+      "KEY",
+      "PASSPHRASE",
+      "PASSWORD",
+      "SECRET",
+      "TOKEN"
+    ]);
+  }
+});
+

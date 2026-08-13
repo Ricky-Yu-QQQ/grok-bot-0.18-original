@@ -1,0 +1,9 @@
+
+const __mod=require('node:module');const __p=require('node:path');const __depsDir=__p.join(__dirname,'..','deps');process.env.NODE_PATH=__depsDir+(process.env.NODE_PATH?__p.delimiter+process.env.NODE_PATH:'');__mod.Module._initPaths();const __import_meta_url=require('node:url').pathToFileURL(__filename).href;
+"use strict";
+
+// src/host/agent-isolation/transcript-mirror-worker.ts
+var import_node_fs = require("node:fs");
+var import_node_sqlite = require("node:sqlite");
+var import_node_worker_threads = require("node:worker_threads");
+

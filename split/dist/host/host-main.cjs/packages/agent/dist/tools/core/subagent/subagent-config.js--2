@@ -1,0 +1,275 @@
+// ../packages/agent/dist/tools/core/subagent/subagent-config.js
+var GENERAL_PURPOSE_SUBAGENT_TYPE = "generalPurpose";
+var EXPLORE_SUBAGENT_TYPE = "explore";
+var BEST_OF_N_RUNNER_SUBAGENT_TYPE = "best-of-n-runner";
+var DEFAULT_SUBAGENT_SYSTEM_REMINDER = "You are running as a subagent under a parent agent. Do not spawn additional subagents unless requested by the user or by your instructions. Do not create Cursor Canvas files unless requested by the user or by your instructions.";
+function normalizeSubagentTypeName(name17) {
+  const normalized = name17.trim().toLowerCase().replace(/[-_]/g, "").replace(/(?<=.)(subagenttype|subagent|agent|mode|type)$/, "");
+  if (normalized === "mediareview") {
+    return "videoreview";
+  }
+  return normalized;
+}
+function getSubagentTypeName(subagentType) {
+  if (subagentType.type.case === "custom") {
+    return subagentType.type.value.name;
+  }
+  if (subagentType.type.case === "unspecified") {
+    return GENERAL_PURPOSE_SUBAGENT_TYPE;
+  }
+  if (subagentType.type.case === "computerUse") {
+    return "computerUse";
+  }
+  if (subagentType.type.case === "explore") {
+    return "explore";
+  }
+  if (subagentType.type.case === "bash" || subagentType.type.case === "shell") {
+    return "shell";
+  }
+  if (subagentType.type.case === "browserUse") {
+    return "browser-use";
+  }
+  if (subagentType.type.case === "debug") {
+    return "debug";
+  }
+  if (subagentType.type.case === "cursorGuide") {
+    return "cursor-guide";
+  }
+  if (subagentType.type.case === "mediaReview") {
+    return "videoReview";
+  }
+  if (subagentType.type.case === "watchVideo") {
+    return "watchVideo";
+  }
+  return subagentType.type.case ?? "unknown";
+}
+function isGeminiVideoSubagentType(subagentType) {
+  return subagentType?.type.case === "mediaReview" || subagentType?.type.case === "watchVideo";
+}
+function customSubagentToConfig(subagent, preserveTaskTool) {
+  const subagentName = subagent.name;
+  const config3 = {
+    subagent_type: new SubagentType({
+      type: {
+        case: "custom",
+        value: new SubagentTypeCustom({
+          name: subagentName
+        })
+      }
+    }),
+    description: subagent.description || void 0,
+    preserveTaskTool,
+    permissionMode: subagent.permissionMode,
+    isBackground: subagent.isBackground,
+    userRequestedModelId: subagent.model && subagent.model.toLowerCase() !== "inherit" ? subagent.model : void 0,
+    forceDefaultModel: subagent.forceDefaultModel,
+    plugin: subagent.plugin,
+    marketplace: subagent.marketplace,
+    pluginId: subagent.pluginId,
+    marketplaceId: subagent.marketplaceId,
+    subagentSource: subagent.source
+  };
+  if (subagent.prompt) {
+    const customPrompt = subagent.prompt;
+    const headerLines = [
+      `You are operating as the "${subagentName}" custom subagent. DO NOT create unnecessary markdown files unless explicitly requested by the user.`
+    ];
+    if (subagent.description) {
+      headerLines.push(subagent.description);
+    }
+    if (subagent.tools.length > 0) {
+      headerLines.push(`Available tools: ${subagent.tools.join(", ")}`);
+    }
+    const header = headerLines.join("\n");
+    config3.systemReminder = () => [header, customPrompt].join("\n\n");
+  }
+  return config3;
+}
+function shouldIncludeWatchVideoSubagent(options2) {
+  const { agentType, backgroundAgentSource, featureFlags } = options2;
+  const backgroundAgentSupportsWatchVideo = agentType === AgentType.BACKGROUND && (backgroundAgentSource === BackgroundComposerSource.SLACK || backgroundAgentSource === BackgroundComposerSource.AUTOMATIONS) && (featureFlags?.enableSlackVideoAttachments ?? false);
+  return agentType === AgentType.IDE && (featureFlags?.enableWatchVideoInIdeSubagent ?? false) || backgroundAgentSupportsWatchVideo;
+}
+function buildSubagentConfigs(options2) {
+  const { customSubagents, includeComputerUseSubagent, includeWatchVideoSubagent = false, includeVideoReviewSubagent: includeVideoReviewSubagentOption = false, includeExploreSubagent, includeShellSubagent, includeDebugSubagent, includeBrowserUseSubagent, includeVmSetupHelperSubagent, includePastConversationExplorerSubagent, includeCursorBlameLearningSubagent, computerUseSubagentOverrides, includeGrindSwarmSubagent, enableNestedSubagents, includeCursorGuideSubagent, includeCiInvestigatorSubagent, includeBugbotSubagent, bugbotSupportsNaturalLanguage, bugbotEnableProactiveReview, bugbotModelOverride, includeSecurityReviewSubagent, includeFsdSubagent, includeBestOfNRunnerSubagent = true, subagentModelOverrides } = options2;
+  const includeVideoReviewSubagent = (includeComputerUseSubagent || includeVideoReviewSubagentOption) && applySubagentModelOverride(VIDEO_REVIEW_SUBAGENT_CONFIG, subagentModelOverrides) !== void 0;
+  const configs = [
+    getDefaultSubagentConfig(enableNestedSubagents ?? false)
+  ];
+  if (includeExploreSubagent) {
+    configs.push(createExploreSubagentConfig());
+  }
+  if (includeShellSubagent) {
+    configs.push(createShellSubagentConfig());
+  }
+  if (includeDebugSubagent) {
+    configs.push(createDebugSubagentConfig());
+  }
+  if (includeComputerUseSubagent) {
+    configs.push(createComputerUseSubagentConfig(computerUseSubagentOverrides));
+  }
+  if (includeVideoReviewSubagent) {
+    configs.push(VIDEO_REVIEW_SUBAGENT_CONFIG);
+  }
+  if (includeWatchVideoSubagent) {
+    configs.push(createWatchVideoSubagentConfig({
+      includeVideoReviewReference: includeVideoReviewSubagent
+    }));
+  }
+  if (includeBrowserUseSubagent) {
+    configs.push(BROWSER_USE_SUBAGENT_CONFIG);
+  }
+  if (includeVmSetupHelperSubagent) {
+    configs.push(VM_SETUP_HELPER_SUBAGENT_CONFIG);
+  }
+  if (includePastConversationExplorerSubagent) {
+    configs.push(PAST_CONVERSATION_EXPLORER_SUBAGENT_CONFIG);
+  }
+  if (includeCursorBlameLearningSubagent) {
+    configs.push(CURSOR_BLAME_LEARNING_SUBAGENT_CONFIG);
+  }
+  if (includeGrindSwarmSubagent) {
+    configs.push(createCoordinatorAgentConfig());
+    configs.push(createWorkerAgentConfig());
+  }
+  if (includeCursorGuideSubagent) {
+    configs.push(createCursorGuideSubagentConfig());
+  }
+  if (includeCiInvestigatorSubagent) {
+    configs.push(createCiInvestigatorSubagentConfig());
+  }
+  if (includeBugbotSubagent) {
+    configs.push(createBugbotSubagentConfig({
+      supportNaturalLanguage: bugbotSupportsNaturalLanguage ?? false,
+      enableProactiveReview: bugbotEnableProactiveReview ?? false,
+      modelOverride: bugbotModelOverride
+    }));
+  }
+  if (includeSecurityReviewSubagent) {
+    configs.push(createSecurityReviewSubagentConfig());
+  }
+  if (includeFsdSubagent) {
+    configs.push(createFsdSubagentConfig());
+  }
+  if (includeBestOfNRunnerSubagent) {
+    configs.push(createBestOfNRunnerConfig());
+  }
+  for (const customSubagent of customSubagents) {
+    configs.push(customSubagentToConfig(customSubagent, enableNestedSubagents ?? false));
+  }
+  const resolvedConfigs = configs.map((config3) => applySubagentModelOverride(config3, subagentModelOverrides)).filter((config3) => config3 !== void 0).map(applyDefaultSubagentSource).map(applyDefaultSystemReminder);
+  if (resolvedConfigs.length === 0) {
+    return [
+      applyDefaultSystemReminder(applyDefaultSubagentSource(getDefaultSubagentConfig(enableNestedSubagents ?? false)))
+    ];
+  }
+  return resolvedConfigs;
+}
+function findSubagentModelOverride(overrides, subagentType) {
+  const normalizedSubagentType = normalizeSubagentTypeName(subagentType);
+  return overrides?.[subagentType] ?? Object.entries(overrides ?? {}).find(([overrideSubagentType]) => normalizeSubagentTypeName(overrideSubagentType) === normalizedSubagentType)?.[1];
+}
+function applyDefaultSubagentSource(config3) {
+  if (config3.subagentSource !== void 0 && config3.subagentSource !== "") {
+    return config3;
+  }
+  if (config3.pluginId !== void 0 || config3.plugin !== void 0) {
+    return { ...config3, subagentSource: "plugin" };
+  }
+  if (config3.subagent_type.type.case === "custom") {
+    return { ...config3, subagentSource: "unknown" };
+  }
+  return { ...config3, subagentSource: "builtin" };
+}
+function applySubagentModelOverride(config3, overrides) {
+  if (config3.subagent_type.type.case === "custom") {
+    return config3;
+  }
+  const override = findSubagentModelOverride(overrides, getSubagentTypeName(config3.subagent_type));
+  if (!override) {
+    return config3;
+  }
+  switch (override.type) {
+    case "disabled":
+      return void 0;
+    case "inherit":
+      return {
+        ...config3,
+        defaultModelIds: void 0,
+        inheritParentModel: true,
+        userRequestedModelId: void 0
+      };
+    case "model":
+      return {
+        ...config3,
+        defaultModelIds: void 0,
+        inheritParentModel: void 0,
+        userRequestedModelId: override.modelId
+      };
+  }
+  const _exhaustive = override;
+  return _exhaustive;
+}
+function createBestOfNRunnerConfig() {
+  return {
+    subagent_type: new SubagentType({
+      type: {
+        case: "custom",
+        value: new SubagentTypeCustom({ name: BEST_OF_N_RUNNER_SUBAGENT_TYPE })
+      }
+    }),
+    description: "Run a task in an isolated git worktree. Each best-of-n-runner gets its own branch and working directory. Use for best-of-N parallel attempts or isolated experiments.",
+    preserveTaskTool: false,
+    subagentSource: "builtin"
+  };
+}
+function applyDefaultSystemReminder(config3) {
+  const existingReminder = config3.systemReminder;
+  if (existingReminder === void 0) {
+    return {
+      ...config3,
+      systemReminder: () => DEFAULT_SUBAGENT_SYSTEM_REMINDER
+    };
+  }
+  return {
+    ...config3,
+    systemReminder: (toolSetHandle) => {
+      const trimmedReminder = existingReminder(toolSetHandle).trim();
+      return trimmedReminder.length > 0 ? `${DEFAULT_SUBAGENT_SYSTEM_REMINDER}
+
+${trimmedReminder}` : DEFAULT_SUBAGENT_SYSTEM_REMINDER;
+    }
+  };
+}
+function findSubagentConfigByName(configs, name17) {
+  const normalizedInput = normalizeSubagentTypeName(name17);
+  return configs.find((config3) => {
+    const configName = getSubagentTypeName(config3.subagent_type);
+    const normalizedConfigName = normalizeSubagentTypeName(configName);
+    return normalizedConfigName === normalizedInput;
+  });
+}
+function getDefaultSubagentConfig(preserveTaskTool) {
+  return {
+    subagent_type: new SubagentType({
+      type: {
+        case: "unspecified",
+        value: new SubagentTypeUnspecified()
+      }
+    }),
+    description: "General-purpose agent for researching complex questions, searching for code, and executing multi-step tasks. Use when searching for a keyword or file and not confident you'll find the match quickly.",
+    preserveTaskTool
+  };
+}
+function applyToolsOverride(config3, callerTools, props, modelId) {
+  const filteredCallerTools = config3.preserveTaskTool ? callerTools : callerTools.filter((tool) => tool.toolIdentifier !== "TASK");
+  const overriddenTools = config3.toolsOverride ? config3.toolsOverride(filteredCallerTools, props, modelId) : filteredCallerTools;
+  return overriddenTools.filter((tool) => tool.toolIdentifier !== "ASK_QUESTION" && !(tool.toolIdentifier === "PLATFORM_ACTION" && isSubagentExcludedPlatformCommunicationToolName(tool.name)));
+}
+function applyConversationStateMapping(config3, callerState) {
+  if (config3.conversationStateMapper) {
+    return config3.conversationStateMapper(callerState);
+  }
+  return new ConversationStateStructure();
+}
+

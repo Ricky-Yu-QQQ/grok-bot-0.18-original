@@ -1,0 +1,95 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/http/outgoing-requests.js
+function addRequestBreadcrumb(request2, response) {
+  const data = getBreadcrumbData(request2);
+  const statusCode = response?.statusCode;
+  const level = getBreadcrumbLogLevelFromHttpStatusCode(statusCode);
+  addBreadcrumb(
+    {
+      category: "http",
+      data: {
+        status_code: statusCode,
+        ...data
+      },
+      type: "http",
+      level
+    },
+    {
+      event: "response",
+      request: request2,
+      response
+    }
+  );
+}
+function addTracePropagationHeadersToOutgoingRequest(request2, propagationDecisionMap) {
+  const url3 = getRequestUrl2(request2);
+  const tracePropagationTargets = getClient()?.getOptions().tracePropagationTargets;
+  const headersToAdd = shouldPropagateTraceForUrl(url3, tracePropagationTargets, propagationDecisionMap) ? getTraceData() : void 0;
+  if (!headersToAdd) {
+    return;
+  }
+  const { "sentry-trace": sentryTrace, baggage } = headersToAdd;
+  if (sentryTrace && !request2.getHeader("sentry-trace")) {
+    try {
+      request2.setHeader("sentry-trace", sentryTrace);
+      DEBUG_BUILD2 && debug.log(INSTRUMENTATION_NAME, "Added sentry-trace header to outgoing request");
+    } catch (error4) {
+      DEBUG_BUILD2 && debug.error(
+        INSTRUMENTATION_NAME,
+        "Failed to add sentry-trace header to outgoing request:",
+        isError(error4) ? error4.message : "Unknown error"
+      );
+    }
+  }
+  if (baggage) {
+    const newBaggage = mergeBaggageHeaders(request2.getHeader("baggage"), baggage);
+    if (newBaggage) {
+      try {
+        request2.setHeader("baggage", newBaggage);
+        DEBUG_BUILD2 && debug.log(INSTRUMENTATION_NAME, "Added baggage header to outgoing request");
+      } catch (error4) {
+        DEBUG_BUILD2 && debug.error(
+          INSTRUMENTATION_NAME,
+          "Failed to add baggage header to outgoing request:",
+          isError(error4) ? error4.message : "Unknown error"
+        );
+      }
+    }
+  }
+}
+function getBreadcrumbData(request2) {
+  try {
+    const host = request2.getHeader("host") || request2.host;
+    const url3 = new URL(request2.path, `${request2.protocol}//${host}`);
+    const parsedUrl = parseUrl(url3.toString());
+    const data = {
+      url: getSanitizedUrlString(parsedUrl),
+      "http.method": request2.method || "GET"
+    };
+    if (parsedUrl.search) {
+      data["http.query"] = parsedUrl.search;
+    }
+    if (parsedUrl.hash) {
+      data["http.fragment"] = parsedUrl.hash;
+    }
+    return data;
+  } catch {
+    return {};
+  }
+}
+function getRequestOptions(request2) {
+  return {
+    method: request2.method,
+    protocol: request2.protocol,
+    host: request2.host,
+    hostname: request2.host,
+    path: request2.path,
+    headers: request2.getHeaders()
+  };
+}
+function getRequestUrl2(request2) {
+  const hostname6 = request2.getHeader("host") || request2.host;
+  const protocol = request2.protocol;
+  const path13 = request2.path;
+  return `${protocol}//${hostname6}${path13}`;
+}
+

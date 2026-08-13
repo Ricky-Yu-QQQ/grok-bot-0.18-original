@@ -1,0 +1,3 @@
+// ../packages/agent/dist/reminders/slack-semantic-status-reminder.js
+var STATUS_TOOL_NAME = SLACK_SET_STATUS_MCP_TOOL_NAME.toLowerCase();
+

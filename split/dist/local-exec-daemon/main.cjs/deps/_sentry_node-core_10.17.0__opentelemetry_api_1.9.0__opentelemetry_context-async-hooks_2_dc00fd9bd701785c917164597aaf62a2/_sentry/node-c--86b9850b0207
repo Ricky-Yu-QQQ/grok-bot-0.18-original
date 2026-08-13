@@ -1,0 +1,83 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/onuncaughtexception.js
+var INTEGRATION_NAME15 = "OnUncaughtException";
+var onUncaughtExceptionIntegration = defineIntegration((options = {}) => {
+  const optionsWithDefaults = {
+    exitEvenIfOtherHandlersAreRegistered: false,
+    ...options
+  };
+  return {
+    name: INTEGRATION_NAME15,
+    setup(client) {
+      global.process.on("uncaughtException", makeErrorHandler(client, optionsWithDefaults));
+    }
+  };
+});
+function makeErrorHandler(client, options) {
+  const timeout2 = 2e3;
+  let caughtFirstError = false;
+  let caughtSecondError = false;
+  let calledFatalError = false;
+  let firstError;
+  const clientOptions = client.getOptions();
+  return Object.assign(
+    (error4) => {
+      let onFatalError = logAndExitProcess;
+      if (options.onFatalError) {
+        onFatalError = options.onFatalError;
+      } else if (clientOptions.onFatalError) {
+        onFatalError = clientOptions.onFatalError;
+      }
+      const userProvidedListenersCount = global.process.listeners("uncaughtException").filter(
+        (listener) => {
+          return (
+            // as soon as we're using domains this listener is attached by node itself
+            listener.name !== "domainUncaughtExceptionClear" && // the handler we register for tracing
+            listener.tag !== "sentry_tracingErrorCallback" && // the handler we register in this integration
+            listener._errorHandler !== true
+          );
+        }
+      ).length;
+      const processWouldExit = userProvidedListenersCount === 0;
+      const shouldApplyFatalHandlingLogic = options.exitEvenIfOtherHandlersAreRegistered || processWouldExit;
+      if (!caughtFirstError) {
+        firstError = error4;
+        caughtFirstError = true;
+        if (getClient() === client) {
+          captureException(error4, {
+            originalException: error4,
+            captureContext: {
+              level: "fatal"
+            },
+            mechanism: {
+              handled: false,
+              type: "auto.node.onuncaughtexception"
+            }
+          });
+        }
+        if (!calledFatalError && shouldApplyFatalHandlingLogic) {
+          calledFatalError = true;
+          onFatalError(error4);
+        }
+      } else {
+        if (shouldApplyFatalHandlingLogic) {
+          if (calledFatalError) {
+            DEBUG_BUILD2 && debug.warn(
+              "uncaught exception after calling fatal error shutdown callback - this is bad! forcing shutdown"
+            );
+            logAndExitProcess(error4);
+          } else if (!caughtSecondError) {
+            caughtSecondError = true;
+            setTimeout(() => {
+              if (!calledFatalError) {
+                calledFatalError = true;
+                onFatalError(firstError, error4);
+              }
+            }, timeout2);
+          }
+        }
+      }
+    },
+    { _errorHandler: true }
+  );
+}
+

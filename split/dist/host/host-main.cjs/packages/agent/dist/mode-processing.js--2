@@ -1,0 +1,153 @@
+// ../packages/agent/dist/mode-processing.js
+var _logger2 = createLogger("@anysphere/agent:mode-processing");
+function agentModeToModeId(mode) {
+  switch (mode) {
+    case AgentMode.AGENT:
+      return "agent";
+    case AgentMode.ASK:
+      return "chat";
+    case AgentMode.PLAN:
+      return "plan";
+    case AgentMode.DEBUG:
+      return "debug";
+    case AgentMode.TRIAGE:
+      return "triage";
+    case AgentMode.PROJECT:
+      return "project";
+    case AgentMode.MULTITASK:
+      return "multitask";
+    default:
+      return "agent";
+  }
+}
+function resolveCurrentTurnMode(persistedMode, userMessageMode) {
+  if (userMessageMode !== void 0 && userMessageMode !== AgentMode.UNSPECIFIED) {
+    return userMessageMode;
+  }
+  if (persistedMode !== void 0 && persistedMode !== AgentMode.UNSPECIFIED) {
+    return persistedMode;
+  }
+  return AgentMode.AGENT;
+}
+function resolveCurrentStepMode(persistedMode, userMessageMode) {
+  if (persistedMode !== void 0 && persistedMode !== AgentMode.UNSPECIFIED) {
+    return persistedMode;
+  }
+  return resolveCurrentTurnMode(persistedMode, userMessageMode);
+}
+function processModeSystemReminder(mode, config3, requestContext, previousMode, options2) {
+  const isUserTurn = options2?.isUserTurn ?? true;
+  const hasModeSwitch = previousMode !== void 0 && previousMode !== mode;
+  const leftMultitask = previousMode !== void 0 && previousMode !== AgentMode.UNSPECIFIED && previousMode === AgentMode.MULTITASK && mode !== AgentMode.MULTITASK;
+  const exitMultitaskReminder = leftMultitask ? renderMultitaskModeExitUserReminder() : "";
+  let modeReminder = "";
+  switch (mode) {
+    case AgentMode.AGENT:
+    case AgentMode.UNSPECIFIED:
+      break;
+    case AgentMode.PLAN:
+      modeReminder = config3.planSystemReminderGenerator(previousMode);
+      break;
+    case AgentMode.ASK:
+      modeReminder = config3.askSystemReminderGenerator({
+        prevTurnMode: previousMode,
+        requestContext
+      });
+      break;
+    case AgentMode.DEBUG:
+      modeReminder = config3.debugSystemReminderGenerator(requestContext.debugModeConfig, previousMode !== AgentMode.DEBUG);
+      break;
+    case AgentMode.TRIAGE:
+      modeReminder = config3.triageSystemReminderGenerator(previousMode);
+      break;
+    case AgentMode.PROJECT:
+      modeReminder = config3.projectSystemReminderGenerator ? config3.projectSystemReminderGenerator(previousMode) : "";
+      break;
+    case AgentMode.MULTITASK: {
+      if (!isUserTurn) {
+        break;
+      }
+      if (previousMode === AgentMode.MULTITASK) {
+        modeReminder = renderStillInMultitaskModeReminder({
+          modelInfo: config3.modelInfo,
+          hideAsyncSubagentTaskNotifications: config3.featureFlags?.hideAsyncSubagentTaskNotifications
+        });
+        break;
+      }
+      const subagentToolName = config3.modelInfo !== void 0 ? getTaskToolName(config3.modelInfo) : "Task";
+      const multitaskReminderInner = renderMultitaskModeEnterUserReminderInner(subagentToolName, {
+        ignoreGptPersistenceInstructions: usesGptPersistenceInstructions(config3.modelInfo),
+        modelInfo: config3.modelInfo,
+        hideAsyncSubagentTaskNotifications: config3.featureFlags?.hideAsyncSubagentTaskNotifications
+      });
+      modeReminder = `<system_reminder>
+${multitaskReminderInner}
+</system_reminder>`;
+      break;
+    }
+    default:
+      break;
+  }
+  const trailingModeReminders = [exitMultitaskReminder, modeReminder].filter(Boolean).join("\n\n");
+  if (hasModeSwitch) {
+    const switchModeReminder = SwitchModeReminderSnippet({
+      currentMode: agentModeToModeId(mode),
+      targetModes: config3.switchModeToolConfig?.targetModes,
+      fromModes: config3.switchModeToolConfig?.fromModes
+    });
+    return trailingModeReminders ? `${switchModeReminder}
+
+${trailingModeReminders}` : switchModeReminder;
+  }
+  return trailingModeReminders;
+}
+function joinUserTurnSystemReminders(...reminders) {
+  return reminders.filter(Boolean).join("\n\n");
+}
+function processAntiAskQuestionSystemReminder(config3) {
+  if (config3.featureFlags?.enableAntiAskQuestionSysReminder !== true || config3.featureFlags?.dropCustomPromptContext === true || config3.userInfoDisplayOptions?.disable === true || config3.userInfoDisplayOptions?.displayCursorRules === false) {
+    return "";
+  }
+  const askQuestionToolName = config3.askQuestionToolName ?? "AskQuestion";
+  return buildAntiAskQuestionSystemReminder(askQuestionToolName);
+}
+function normalizeWorkspaceUris(workspaceUris) {
+  const trimmedUris = workspaceUris.map((uri) => uri.trim()).filter((uri) => uri.length > 0);
+  return trimmedUris.slice().sort((a, b2) => a.localeCompare(b2));
+}
+function formatWorkspaceUriList(workspaceUris) {
+  if (workspaceUris.length === 0) {
+    return "none";
+  }
+  return workspaceUris.join(", ");
+}
+function buildAgentEnvironmentTransitionReminder(currentAgentType, previousAgentType) {
+  if (previousAgentType === AgentType.BACKGROUND && currentAgentType !== void 0 && currentAgentType !== AgentType.BACKGROUND) {
+    return "\n\nYou are now operating as an agent locally on the user's machine. Git commit and push commands should be carried out only when requested by the user (or as required by user rules / skills).";
+  }
+  if (currentAgentType === AgentType.BACKGROUND && previousAgentType !== void 0 && previousAgentType !== AgentType.BACKGROUND) {
+    return "\n\nYou are now operating as a cloud agent on a remote machine. Manage your own Git state according to your Git instructions.";
+  }
+  return "";
+}
+function processWorkspaceChangeReminder(_ctx, currentWorkspaceUris, previousWorkspaceUris, currentAgentType, previousAgentType) {
+  if (previousWorkspaceUris === void 0) {
+    return "";
+  }
+  const normalizedPrevious = normalizeWorkspaceUris(previousWorkspaceUris);
+  const normalizedCurrent = normalizeWorkspaceUris(currentWorkspaceUris);
+  if (normalizedPrevious.length === normalizedCurrent.length && normalizedPrevious.every((value, index) => value === normalizedCurrent[index])) {
+    return "";
+  }
+  let worktreeNote = "";
+  if (normalizedCurrent.length === 1 && isWorktreesPath(normalizedCurrent[0])) {
+    worktreeNote = ` ${CURSOR_WORKTREE_NOTE}`;
+  } else {
+    worktreeNote = ` Your workspace path has changed, and all future edits should be performed in the new workspace folders.`;
+  }
+  const agentEnvironmentTransitionReminder = buildAgentEnvironmentTransitionReminder(currentAgentType, previousAgentType);
+  return `<system_reminder>
+Workspace folders changed from ${formatWorkspaceUriList(normalizedPrevious)} to ${formatWorkspaceUriList(normalizedCurrent)}.${worktreeNote}${agentEnvironmentTransitionReminder}
+</system_reminder>`;
+}
+

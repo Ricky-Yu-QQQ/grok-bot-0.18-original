@@ -1,0 +1,4 @@
+// ../packages/agent/dist/actions/background-task-completion-action-handler.js
+init_agent_pb();
+init_selected_context_pb();
+

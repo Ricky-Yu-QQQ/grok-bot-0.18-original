@@ -1,0 +1,3 @@
+// ../packages/cursor-plugins/dist/claude-marketplace-import.js
+var DEFAULT_CLAUDE_MARKETPLACES_DIR = (0, import_node_path26.join)((0, import_node_os7.homedir)(), ".claude", "plugins", "marketplaces");
+

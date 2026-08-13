@@ -1,0 +1,11 @@
+// ../packages/local-exec/dist/mcp.js
+var logger9 = createLogger("local-exec:mcp");
+function sanitizeServerName(name) {
+  const sanitized = name.replace(/\s/g, "_").replace(/[^a-zA-Z0-9_.-]/g, "");
+  const normalizedDots = sanitized.replace(/\.+/g, ".");
+  if (normalizedDots === "." || normalizedDots === "..") {
+    return normalizedDots.replace(/\./g, "_");
+  }
+  return normalizedDots.length === 0 ? "_" : normalizedDots;
+}
+

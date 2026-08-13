@@ -1,0 +1,93 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect@1.6.1_patch_hash=c9c7616ccfc0246b19c6537f56676d8501713cb6c94b440d13_ef7275568c8b1f1f499006dc986c70d2/node_modules/@connectrpc/connect/dist/esm/protocol-connect/error-json.js
+function errorFromJson(jsonValue, metadata, fallback2) {
+  var _a4;
+  if (metadata) {
+    new Headers(metadata).forEach((value, key) => fallback2.metadata.append(key, value));
+  }
+  if (typeof jsonValue !== "object" || jsonValue == null || Array.isArray(jsonValue)) {
+    throw fallback2;
+  }
+  let code = fallback2.code;
+  if ("code" in jsonValue && typeof jsonValue.code === "string") {
+    code = (_a4 = codeFromString(jsonValue.code)) !== null && _a4 !== void 0 ? _a4 : code;
+  }
+  const message = jsonValue.message;
+  if (message != null && typeof message !== "string") {
+    throw fallback2;
+  }
+  const error6 = new ConnectError(message !== null && message !== void 0 ? message : "", code, metadata);
+  if ("details" in jsonValue && Array.isArray(jsonValue.details)) {
+    for (const detail of jsonValue.details) {
+      if (detail === null || typeof detail != "object" || Array.isArray(detail) || typeof detail.type != "string" || typeof detail.value != "string") {
+        throw fallback2;
+      }
+      try {
+        error6.details.push({
+          type: detail.type,
+          value: protoBase64.dec(detail.value),
+          debug: detail.debug
+        });
+      } catch (e) {
+        throw fallback2;
+      }
+    }
+  }
+  return error6;
+}
+function errorFromJsonBytes(bytes, metadata, fallback2) {
+  let jsonValue;
+  try {
+    jsonValue = JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) {
+    throw fallback2;
+  }
+  return errorFromJson(jsonValue, metadata, fallback2);
+}
+function errorToJson(error6, jsonWriteOptions) {
+  const o = {
+    code: codeToString(error6.code)
+  };
+  if (error6.rawMessage.length > 0) {
+    o.message = error6.rawMessage;
+  }
+  if (error6.details.length > 0) {
+    o.details = error6.details.map((value) => {
+      if ("getType" in value) {
+        const i = {
+          type: value.getType().typeName,
+          value: value.toBinary()
+        };
+        try {
+          i.debug = value.toJson(jsonWriteOptions);
+        } catch (e) {
+        }
+        return i;
+      }
+      return value;
+    }).map((_a4) => {
+      var { value } = _a4, rest = __rest2(_a4, ["value"]);
+      return Object.assign(Object.assign({}, rest), { value: protoBase64.enc(value).replace(/=+$/, "") });
+    });
+  }
+  return o;
+}
+var __rest2;
+var init_error_json = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect@1.6.1_patch_hash=c9c7616ccfc0246b19c6537f56676d8501713cb6c94b440d13_ef7275568c8b1f1f499006dc986c70d2/node_modules/@connectrpc/connect/dist/esm/protocol-connect/error-json.js"() {
+    init_esm();
+    init_connect_error();
+    init_code_string();
+    __rest2 = function(s3, e) {
+      var t = {};
+      for (var p2 in s3) if (Object.prototype.hasOwnProperty.call(s3, p2) && e.indexOf(p2) < 0)
+        t[p2] = s3[p2];
+      if (s3 != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p2 = Object.getOwnPropertySymbols(s3); i < p2.length; i++) {
+          if (e.indexOf(p2[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s3, p2[i]))
+            t[p2[i]] = s3[p2[i]];
+        }
+      return t;
+    };
+  }
+});
+

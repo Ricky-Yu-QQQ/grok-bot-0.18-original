@@ -1,0 +1,445 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect-node@1.6.1_@bufbuild+protobuf@1.10.1_@connectrpc+connect@1.6.1_patc_c333e1fd2007e07028093d0fe22e3f55/node_modules/@connectrpc/connect-node/dist/esm/http2-session-manager.js
+function closed() {
+  return {
+    t: "closed"
+  };
+}
+function error(reason) {
+  return {
+    t: "error",
+    reason
+  };
+}
+function closedOrError(reason) {
+  const isCancel = reason instanceof ConnectError && ConnectError.from(reason).code == Code.Canceled;
+  return isCancel ? closed() : error(reason);
+}
+function connect2(authority, http2SessionOptions) {
+  let resolve14;
+  let reject3;
+  const conn = new Promise((res, rej) => {
+    resolve14 = res;
+    reject3 = rej;
+  });
+  const newConn = http2.connect(authority, http2SessionOptions);
+  newConn.on("connect", onConnect);
+  newConn.on("error", onError);
+  function onConnect() {
+    resolve14 === null || resolve14 === void 0 ? void 0 : resolve14(newConn);
+    cleanup();
+  }
+  function onError(err) {
+    reject3 === null || reject3 === void 0 ? void 0 : reject3(connectErrorFromNodeReason(err));
+    cleanup();
+  }
+  function cleanup() {
+    newConn.off("connect", onConnect);
+    newConn.off("error", onError);
+  }
+  return {
+    t: "connecting",
+    conn,
+    abort(reason) {
+      if (!newConn.destroyed) {
+        newConn.destroy(void 0, http2.constants.NGHTTP2_CANCEL);
+      }
+      reject3 === null || reject3 === void 0 ? void 0 : reject3(reason);
+    },
+    onExitState() {
+      cleanup();
+    }
+  };
+}
+function ready(conn, options) {
+  assertSessionOpen(conn);
+  conn.unref();
+  let lastAliveAt = Date.now();
+  let streamCount = 0;
+  let pingIntervalId;
+  let pingTimeoutId;
+  let receivedGoAway = false;
+  let receivedGoAwayEnhanceYourCalmTooManyPings = false;
+  let idleTimeoutId;
+  resetIdleTimeout();
+  const state = {
+    t: "ready",
+    conn,
+    streamCount() {
+      return streamCount;
+    },
+    requiresVerify() {
+      const elapsedMs = Date.now() - lastAliveAt;
+      return elapsedMs > options.pingIntervalMs;
+    },
+    isShuttingDown() {
+      return receivedGoAway;
+    },
+    onClose: void 0,
+    onError: void 0,
+    registerRequest(stream3) {
+      streamCount++;
+      if (streamCount == 1) {
+        conn.ref();
+        resetPingInterval();
+        stopIdleTimeout();
+      }
+      stream3.once("response", () => {
+        lastAliveAt = Date.now();
+        resetPingInterval();
+      });
+      stream3.once("close", () => {
+        streamCount--;
+        if (streamCount == 0) {
+          conn.unref();
+          resetPingInterval();
+          resetIdleTimeout();
+        }
+      });
+    },
+    responseByteRead(stream3) {
+      if (stream3.session !== conn) {
+        return;
+      }
+      if (conn.closed || conn.destroyed) {
+        return;
+      }
+      if (streamCount <= 0) {
+        return;
+      }
+      lastAliveAt = Date.now();
+      resetPingInterval();
+    },
+    verify() {
+      conn.ref();
+      return new Promise((resolve14) => {
+        commonPing(() => {
+          if (streamCount == 0)
+            conn.unref();
+          resolve14(true);
+        });
+        conn.once("error", () => resolve14(false));
+      });
+    },
+    abort(reason) {
+      if (!conn.destroyed) {
+        conn.once("error", () => {
+        });
+        conn.destroy(reason, http2.constants.NGHTTP2_CANCEL);
+      }
+    },
+    onExitState() {
+      if (state.isShuttingDown()) {
+        return;
+      }
+      cleanup();
+      this.onError = void 0;
+      this.onClose = void 0;
+    }
+  };
+  function resetPingInterval() {
+    stopPingInterval();
+    if (streamCount > 0 || options.pingIdleConnection) {
+      pingIntervalId = safeSetTimeout(onPingInterval, options.pingIntervalMs);
+    }
+  }
+  function stopPingInterval() {
+    clearTimeout(pingIntervalId);
+    clearTimeout(pingTimeoutId);
+  }
+  function onPingInterval() {
+    commonPing(resetPingInterval);
+  }
+  function commonPing(onSuccess) {
+    clearTimeout(pingTimeoutId);
+    pingTimeoutId = safeSetTimeout(() => {
+      conn.destroy(new ConnectError("PING timed out", Code.Unavailable), http2.constants.NGHTTP2_CANCEL);
+    }, options.pingTimeoutMs);
+    conn.ping((err, duration5) => {
+      clearTimeout(pingTimeoutId);
+      if (err !== null) {
+        return;
+      }
+      if (duration5 > options.pingTimeoutMs) {
+        conn.destroy(new ConnectError("PING timed out", Code.Unavailable), http2.constants.NGHTTP2_CANCEL);
+        return;
+      }
+      lastAliveAt = Date.now();
+      onSuccess();
+    });
+  }
+  function stopIdleTimeout() {
+    clearTimeout(idleTimeoutId);
+  }
+  function resetIdleTimeout() {
+    idleTimeoutId = safeSetTimeout(onIdleTimeout, options.idleConnectionTimeoutMs);
+  }
+  function onIdleTimeout() {
+    conn.close();
+    onClose();
+  }
+  function onGoaway(errorCode, lastStreamID, opaqueData) {
+    receivedGoAway = true;
+    const tooManyPingsAscii = Buffer.from("too_many_pings", "ascii");
+    if (errorCode === http2.constants.NGHTTP2_ENHANCE_YOUR_CALM && opaqueData != null && opaqueData.equals(tooManyPingsAscii)) {
+      options.pingIntervalMs = options.pingIntervalMs * 2;
+      receivedGoAwayEnhanceYourCalmTooManyPings = true;
+    }
+    if (errorCode === http2.constants.NGHTTP2_NO_ERROR) {
+      const nodeMajor = parseInt(process.versions.node.split(".")[0], 10);
+      if (streamCount == 0 && nodeMajor >= 18) {
+        conn.destroy(new ConnectError("received GOAWAY without any open streams", Code.Canceled), http2.constants.NGHTTP2_NO_ERROR);
+      }
+    }
+  }
+  function onClose() {
+    var _a4;
+    cleanup();
+    (_a4 = state.onClose) === null || _a4 === void 0 ? void 0 : _a4.call(state);
+  }
+  function onError(err) {
+    var _a4, _b2;
+    cleanup();
+    if (receivedGoAwayEnhanceYourCalmTooManyPings) {
+      const ce2 = new ConnectError(`http/2 connection closed with error code ENHANCE_YOUR_CALM (0x${http2.constants.NGHTTP2_ENHANCE_YOUR_CALM.toString(16)}), too_many_pings, doubled the interval`, Code.ResourceExhausted);
+      (_a4 = state.onError) === null || _a4 === void 0 ? void 0 : _a4.call(state, ce2);
+    } else {
+      (_b2 = state.onError) === null || _b2 === void 0 ? void 0 : _b2.call(state, connectErrorFromNodeReason(err));
+    }
+  }
+  function cleanup() {
+    stopPingInterval();
+    stopIdleTimeout();
+    conn.off("error", onError);
+    conn.off("close", onClose);
+    conn.off("goaway", onGoaway);
+  }
+  conn.on("error", onError);
+  conn.on("close", onClose);
+  conn.on("goaway", onGoaway);
+  return state;
+}
+function safeSetTimeout(callback, ms2) {
+  if (ms2 > 2147483647) {
+    return;
+  }
+  return setTimeout(callback, ms2).unref();
+}
+function assertSessionOpen(conn) {
+  if (conn.connecting) {
+    throw new ConnectError("expected open session, but it is connecting", Code.Internal);
+  }
+  if (conn.destroyed) {
+    throw new ConnectError("expected open session, but it is destroyed", Code.Internal);
+  }
+  if (conn.closed) {
+    throw new ConnectError("expected open session, but it is closed", Code.Internal);
+  }
+}
+var http2, Http2SessionManager;
+var init_http2_session_manager = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect-node@1.6.1_@bufbuild+protobuf@1.10.1_@connectrpc+connect@1.6.1_patc_c333e1fd2007e07028093d0fe22e3f55/node_modules/@connectrpc/connect-node/dist/esm/http2-session-manager.js"() {
+    http2 = __toESM(require("http2"), 1);
+    init_esm15();
+    init_node_error();
+    Http2SessionManager = class {
+      /**
+       * The current state of the connection:
+       *
+       * - "closed"
+       *   The connection is closed, or no connection has been opened yet.
+       * - connecting
+       *   Currently establishing a connection.
+       *
+       * - "open"
+       *   A connection is open and has open streams. PING frames are sent every
+       *   pingIntervalMs, unless a stream received data.
+       *   If a PING frame is not responded to within pingTimeoutMs, the connection
+       *   and all open streams close.
+       *
+       * - "idle"
+       *   A connection is open, but it does not have any open streams.
+       *   If pingIdleConnection is enabled, PING frames are used to keep the
+       *   connection alive, similar to an "open" connection.
+       *   If a connection is idle for longer than idleConnectionTimeoutMs, it closes.
+       *   If a request is made on an idle connection that has not been used for
+       *   longer than pingIntervalMs, the connection is verified.
+       *
+       * - "verifying"
+       *   Verifying a connection after a long period of inactivity before issuing a
+       *   request. A PING frame is sent, and if it times out within pingTimeoutMs, a
+       *   new connection is opened.
+       *
+       * - "error"
+       *   The connection is closed because of a transient error. A connection
+       *   may have failed to reach the host, or the connection may have died,
+       *   or it may have been aborted.
+       */
+      state() {
+        if (this.s.t == "ready") {
+          if (this.verifying !== void 0) {
+            return "verifying";
+          }
+          return this.s.streamCount() > 0 ? "open" : "idle";
+        }
+        return this.s.t;
+      }
+      /**
+       * Returns the error object if the connection is in the "error" state,
+       * `undefined` otherwise.
+       */
+      error() {
+        if (this.s.t == "error") {
+          return this.s.reason;
+        }
+        return void 0;
+      }
+      constructor(url3, pingOptions, http2SessionOptions) {
+        var _a4, _b2, _c2, _d;
+        this.s = closed();
+        this.shuttingDown = [];
+        this.authority = new URL(url3).origin;
+        this.http2SessionOptions = http2SessionOptions;
+        this.options = {
+          pingIntervalMs: (_a4 = pingOptions === null || pingOptions === void 0 ? void 0 : pingOptions.pingIntervalMs) !== null && _a4 !== void 0 ? _a4 : Number.POSITIVE_INFINITY,
+          pingTimeoutMs: (_b2 = pingOptions === null || pingOptions === void 0 ? void 0 : pingOptions.pingTimeoutMs) !== null && _b2 !== void 0 ? _b2 : 1e3 * 15,
+          pingIdleConnection: (_c2 = pingOptions === null || pingOptions === void 0 ? void 0 : pingOptions.pingIdleConnection) !== null && _c2 !== void 0 ? _c2 : false,
+          idleConnectionTimeoutMs: (_d = pingOptions === null || pingOptions === void 0 ? void 0 : pingOptions.idleConnectionTimeoutMs) !== null && _d !== void 0 ? _d : 1e3 * 60 * 15
+        };
+      }
+      /**
+       * Open a connection if none exists, verify an existing connection if
+       * necessary.
+       */
+      async connect() {
+        try {
+          const ready2 = await this.gotoReady();
+          return ready2.streamCount() > 0 ? "open" : "idle";
+        } catch (e) {
+          return "error";
+        }
+      }
+      /**
+       * Issue a request.
+       *
+       * This method automatically opens a connection if none exists, and verifies
+       * an existing connection if necessary. It calls http2.ClientHttp2Session.request(),
+       * and keeps track of all open http2.ClientHttp2Stream.
+       *
+       * Clients must call notifyResponseByteRead() whenever they successfully read
+       * data from the http2.ClientHttp2Stream.
+       */
+      async request(method, path19, headers, options) {
+        for (; ; ) {
+          const ready2 = await this.gotoReady();
+          try {
+            const stream3 = ready2.conn.request(Object.assign(Object.assign({}, headers), { ":method": method, ":path": path19 }), options);
+            ready2.registerRequest(stream3);
+            return stream3;
+          } catch (e) {
+            if (ready2.conn.closed || ready2.conn.destroyed) {
+              continue;
+            }
+            throw e;
+          }
+        }
+      }
+      /**
+       * Notify the manager of a successful read from a http2.ClientHttp2Stream.
+       *
+       * Clients must call this function whenever they successfully read data from
+       * a http2.ClientHttp2Stream obtained from request(). This informs the
+       * keep-alive logic that the connection is alive, and prevents it from sending
+       * unnecessary PING frames.
+       */
+      notifyResponseByteRead(stream3) {
+        if (this.s.t == "ready") {
+          this.s.responseByteRead(stream3);
+        }
+        for (const s3 of this.shuttingDown) {
+          s3.responseByteRead(stream3);
+        }
+      }
+      /**
+       * If there is an open connection, close it. This also closes any open streams.
+       */
+      abort(reason) {
+        var _a4, _b2, _c2;
+        const err = reason !== null && reason !== void 0 ? reason : new ConnectError("connection aborted", Code.Canceled);
+        (_b2 = (_a4 = this.s).abort) === null || _b2 === void 0 ? void 0 : _b2.call(_a4, err);
+        for (const s3 of this.shuttingDown) {
+          (_c2 = s3.abort) === null || _c2 === void 0 ? void 0 : _c2.call(s3, err);
+        }
+        this.setState(closedOrError(err));
+      }
+      async gotoReady() {
+        if (this.s.t == "ready") {
+          if (this.s.isShuttingDown() || this.s.conn.closed || this.s.conn.destroyed) {
+            this.setState(connect2(this.authority, this.http2SessionOptions));
+          } else if (this.s.requiresVerify()) {
+            await this.verify(this.s);
+          }
+        } else if (this.s.t == "closed" || this.s.t == "error") {
+          this.setState(connect2(this.authority, this.http2SessionOptions));
+        }
+        while (this.s.t !== "ready") {
+          if (this.s.t === "error") {
+            throw this.s.reason;
+          }
+          if (this.s.t === "connecting") {
+            await this.s.conn;
+          }
+        }
+        return this.s;
+      }
+      setState(state) {
+        var _a4, _b2;
+        (_b2 = (_a4 = this.s).onExitState) === null || _b2 === void 0 ? void 0 : _b2.call(_a4);
+        if (this.s.t == "ready" && this.s.isShuttingDown()) {
+          const sd = this.s;
+          this.shuttingDown.push(sd);
+          sd.onClose = sd.onError = () => {
+            const i = this.shuttingDown.indexOf(sd);
+            if (i !== -1) {
+              this.shuttingDown.splice(i, 1);
+            }
+          };
+        }
+        switch (state.t) {
+          case "connecting":
+            state.conn.then((value) => {
+              this.setState(ready(value, this.options));
+            }, (reason) => {
+              this.setState(closedOrError(reason));
+            });
+            break;
+          case "ready":
+            state.onClose = () => this.setState(closed());
+            state.onError = (err) => this.setState(closedOrError(err));
+            break;
+          case "closed":
+            break;
+          case "error":
+            break;
+        }
+        this.s = state;
+      }
+      verify(stateReady) {
+        if (this.verifying !== void 0) {
+          return this.verifying;
+        }
+        this.verifying = stateReady.verify().then((success2) => {
+          if (success2) {
+            return;
+          }
+          this.setState(connect2(this.authority, this.http2SessionOptions));
+        }, (reason) => {
+          this.setState(closedOrError(reason));
+        }).finally(() => {
+          this.verifying = void 0;
+        });
+        return this.verifying;
+      }
+    };
+  }
+});
+

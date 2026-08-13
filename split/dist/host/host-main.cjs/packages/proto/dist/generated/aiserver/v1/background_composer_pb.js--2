@@ -1,0 +1,4 @@
+// ../packages/proto/dist/generated/aiserver/v1/background_composer_pb.js
+init_agent_pb();
+init_chat_pb();
+

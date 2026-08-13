@@ -1,0 +1,44 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node@10.17.0/node_modules/@sentry/node/build/esm/integrations/tracing/hono/index.js
+var INTEGRATION_NAME37 = "Hono";
+function addHonoSpanAttributes(span) {
+  const attributes = spanToJSON(span).data;
+  const type2 = attributes[AttributeNames2.HONO_TYPE];
+  if (attributes[SEMANTIC_ATTRIBUTE_SENTRY_OP] || !type2) {
+    return;
+  }
+  span.setAttributes({
+    [SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN]: "auto.http.otel.hono",
+    [SEMANTIC_ATTRIBUTE_SENTRY_OP]: `${type2}.hono`
+  });
+  const name = attributes[AttributeNames2.HONO_NAME];
+  if (typeof name === "string") {
+    span.updateName(name);
+  }
+  if (getIsolationScope() === getDefaultIsolationScope()) {
+    DEBUG_BUILD4 && debug.warn("Isolation scope is default isolation scope - skipping setting transactionName");
+    return;
+  }
+  const route = attributes[ATTR_HTTP_ROUTE];
+  const method = attributes[ATTR_HTTP_REQUEST_METHOD];
+  if (typeof route === "string" && typeof method === "string") {
+    getIsolationScope().setTransactionName(`${method} ${route}`);
+  }
+}
+var instrumentHono = generateInstrumentOnce(
+  INTEGRATION_NAME37,
+  () => new HonoInstrumentation({
+    responseHook: (span) => {
+      addHonoSpanAttributes(span);
+    }
+  })
+);
+var _honoIntegration = (() => {
+  return {
+    name: INTEGRATION_NAME37,
+    setupOnce() {
+      instrumentHono();
+    }
+  };
+});
+var honoIntegration = defineIntegration(_honoIntegration);
+

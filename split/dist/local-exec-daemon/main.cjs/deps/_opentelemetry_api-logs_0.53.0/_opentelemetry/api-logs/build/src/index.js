@@ -1,0 +1,29 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@opentelemetry+api-logs@0.53.0/node_modules/@opentelemetry/api-logs/build/src/index.js
+var require_src26 = __commonJS({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@opentelemetry+api-logs@0.53.0/node_modules/@opentelemetry/api-logs/build/src/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.logs = exports2.NoopLoggerProvider = exports2.NOOP_LOGGER_PROVIDER = exports2.NoopLogger = exports2.NOOP_LOGGER = exports2.SeverityNumber = void 0;
+    var LogRecord_1 = require_LogRecord2();
+    Object.defineProperty(exports2, "SeverityNumber", { enumerable: true, get: function() {
+      return LogRecord_1.SeverityNumber;
+    } });
+    var NoopLogger_1 = require_NoopLogger2();
+    Object.defineProperty(exports2, "NOOP_LOGGER", { enumerable: true, get: function() {
+      return NoopLogger_1.NOOP_LOGGER;
+    } });
+    Object.defineProperty(exports2, "NoopLogger", { enumerable: true, get: function() {
+      return NoopLogger_1.NoopLogger;
+    } });
+    var NoopLoggerProvider_1 = require_NoopLoggerProvider2();
+    Object.defineProperty(exports2, "NOOP_LOGGER_PROVIDER", { enumerable: true, get: function() {
+      return NoopLoggerProvider_1.NOOP_LOGGER_PROVIDER;
+    } });
+    Object.defineProperty(exports2, "NoopLoggerProvider", { enumerable: true, get: function() {
+      return NoopLoggerProvider_1.NoopLoggerProvider;
+    } });
+    var logs_1 = require_logs2();
+    exports2.logs = logs_1.LogsAPI.getInstance();
+  }
+});
+

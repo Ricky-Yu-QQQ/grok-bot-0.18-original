@@ -1,0 +1,214 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/http/httpServerIntegration.js
+var HTTP_SERVER_INSTRUMENTED_KEY = createContextKey("sentry_http_server_instrumented");
+var INTEGRATION_NAME7 = "Http.Server";
+var clientToRequestSessionAggregatesMap = /* @__PURE__ */ new Map();
+var wrappedEmitFns = /* @__PURE__ */ new WeakSet();
+function addStartSpanCallback(request2, callback) {
+  addNonEnumerableProperty(request2, "_startSpanCallback", new WeakRef(callback));
+}
+var _httpServerIntegration = ((options = {}) => {
+  const _options = {
+    sessions: options.sessions ?? true,
+    sessionFlushingDelayMS: options.sessionFlushingDelayMS ?? 6e4,
+    maxRequestBodySize: options.maxRequestBodySize ?? "medium",
+    ignoreRequestBody: options.ignoreRequestBody
+  };
+  return {
+    name: INTEGRATION_NAME7,
+    setupOnce() {
+      const onHttpServerRequestStart = ((_data) => {
+        const data = _data;
+        instrumentServer(data.server, _options);
+      });
+      (0, import_node_diagnostics_channel.subscribe)("http.server.request.start", onHttpServerRequestStart);
+    },
+    afterAllSetup(client) {
+      if (DEBUG_BUILD2 && client.getIntegrationByName("Http")) {
+        debug.warn(
+          "It seems that you have manually added `httpServerIntegration` while `httpIntegration` is also present. Make sure to remove `httpServerIntegration` when adding `httpIntegration`."
+        );
+      }
+    }
+  };
+});
+var httpServerIntegration = _httpServerIntegration;
+function instrumentServer(server, {
+  ignoreRequestBody,
+  maxRequestBodySize,
+  sessions,
+  sessionFlushingDelayMS
+}) {
+  const originalEmit = server.emit;
+  if (wrappedEmitFns.has(originalEmit)) {
+    return;
+  }
+  const newEmit = new Proxy(originalEmit, {
+    apply(target, thisArg, args) {
+      if (args[0] !== "request") {
+        return target.apply(thisArg, args);
+      }
+      const client = getClient();
+      if (context.active().getValue(HTTP_SERVER_INSTRUMENTED_KEY) || !client) {
+        return target.apply(thisArg, args);
+      }
+      DEBUG_BUILD2 && debug.log(INTEGRATION_NAME7, "Handling incoming request");
+      const isolationScope = getIsolationScope().clone();
+      const request2 = args[1];
+      const response = args[2];
+      const normalizedRequest = httpRequestToRequestData(request2);
+      const ipAddress = request2.ip || request2.socket?.remoteAddress;
+      const url3 = request2.url || "/";
+      if (maxRequestBodySize !== "none" && !ignoreRequestBody?.(url3, request2)) {
+        patchRequestToCaptureBody(request2, isolationScope, maxRequestBodySize);
+      }
+      isolationScope.setSDKProcessingMetadata({ normalizedRequest, ipAddress });
+      const httpMethod = (request2.method || "GET").toUpperCase();
+      const httpTargetWithoutQueryFragment = stripUrlQueryAndFragment(url3);
+      const bestEffortTransactionName = `${httpMethod} ${httpTargetWithoutQueryFragment}`;
+      isolationScope.setTransactionName(bestEffortTransactionName);
+      if (sessions && client) {
+        recordRequestSession(client, {
+          requestIsolationScope: isolationScope,
+          response,
+          sessionFlushingDelayMS: sessionFlushingDelayMS ?? 6e4
+        });
+      }
+      return withIsolationScope2(isolationScope, () => {
+        getCurrentScope().getPropagationContext().propagationSpanId = generateSpanId();
+        const ctx = propagation.extract(context.active(), normalizedRequest.headers).setValue(HTTP_SERVER_INSTRUMENTED_KEY, true);
+        return context.with(ctx, () => {
+          client.emit("httpServerRequest", request2, response, normalizedRequest);
+          const callback = request2._startSpanCallback?.deref();
+          if (callback) {
+            return callback(() => target.apply(thisArg, args));
+          }
+          return target.apply(thisArg, args);
+        });
+      });
+    }
+  });
+  wrappedEmitFns.add(newEmit);
+  server.emit = newEmit;
+}
+function recordRequestSession(client, {
+  requestIsolationScope,
+  response,
+  sessionFlushingDelayMS
+}) {
+  requestIsolationScope.setSDKProcessingMetadata({
+    requestSession: { status: "ok" }
+  });
+  response.once("close", () => {
+    const requestSession = requestIsolationScope.getScopeData().sdkProcessingMetadata.requestSession;
+    if (client && requestSession) {
+      DEBUG_BUILD2 && debug.log(`Recorded request session with status: ${requestSession.status}`);
+      const roundedDate = /* @__PURE__ */ new Date();
+      roundedDate.setSeconds(0, 0);
+      const dateBucketKey = roundedDate.toISOString();
+      const existingClientAggregate = clientToRequestSessionAggregatesMap.get(client);
+      const bucket = existingClientAggregate?.[dateBucketKey] || { exited: 0, crashed: 0, errored: 0 };
+      bucket[{ ok: "exited", crashed: "crashed", errored: "errored" }[requestSession.status]]++;
+      if (existingClientAggregate) {
+        existingClientAggregate[dateBucketKey] = bucket;
+      } else {
+        DEBUG_BUILD2 && debug.log("Opened new request session aggregate.");
+        const newClientAggregate = { [dateBucketKey]: bucket };
+        clientToRequestSessionAggregatesMap.set(client, newClientAggregate);
+        const flushPendingClientAggregates = () => {
+          clearTimeout(timeout2);
+          unregisterClientFlushHook();
+          clientToRequestSessionAggregatesMap.delete(client);
+          const aggregatePayload = Object.entries(newClientAggregate).map(
+            ([timestamp2, value]) => ({
+              started: timestamp2,
+              exited: value.exited,
+              errored: value.errored,
+              crashed: value.crashed
+            })
+          );
+          client.sendSession({ aggregates: aggregatePayload });
+        };
+        const unregisterClientFlushHook = client.on("flush", () => {
+          DEBUG_BUILD2 && debug.log("Sending request session aggregate due to client flush");
+          flushPendingClientAggregates();
+        });
+        const timeout2 = setTimeout(() => {
+          DEBUG_BUILD2 && debug.log("Sending request session aggregate due to flushing schedule");
+          flushPendingClientAggregates();
+        }, sessionFlushingDelayMS).unref();
+      }
+    }
+  });
+}
+function patchRequestToCaptureBody(req, isolationScope, maxIncomingRequestBodySize) {
+  let bodyByteLength = 0;
+  const chunks = [];
+  DEBUG_BUILD2 && debug.log(INTEGRATION_NAME7, "Patching request.on");
+  const callbackMap = /* @__PURE__ */ new WeakMap();
+  const maxBodySize = maxIncomingRequestBodySize === "small" ? 1e3 : maxIncomingRequestBodySize === "medium" ? 1e4 : MAX_BODY_BYTE_LENGTH;
+  try {
+    req.on = new Proxy(req.on, {
+      apply: (target, thisArg, args) => {
+        const [event, listener, ...restArgs] = args;
+        if (event === "data") {
+          DEBUG_BUILD2 && debug.log(INTEGRATION_NAME7, `Handling request.on("data") with maximum body size of ${maxBodySize}b`);
+          const callback = new Proxy(listener, {
+            apply: (target2, thisArg2, args2) => {
+              try {
+                const chunk = args2[0];
+                const bufferifiedChunk = Buffer.from(chunk);
+                if (bodyByteLength < maxBodySize) {
+                  chunks.push(bufferifiedChunk);
+                  bodyByteLength += bufferifiedChunk.byteLength;
+                } else if (DEBUG_BUILD2) {
+                  debug.log(
+                    INTEGRATION_NAME7,
+                    `Dropping request body chunk because maximum body length of ${maxBodySize}b is exceeded.`
+                  );
+                }
+              } catch (err) {
+                DEBUG_BUILD2 && debug.error(INTEGRATION_NAME7, "Encountered error while storing body chunk.");
+              }
+              return Reflect.apply(target2, thisArg2, args2);
+            }
+          });
+          callbackMap.set(listener, callback);
+          return Reflect.apply(target, thisArg, [event, callback, ...restArgs]);
+        }
+        return Reflect.apply(target, thisArg, args);
+      }
+    });
+    req.off = new Proxy(req.off, {
+      apply: (target, thisArg, args) => {
+        const [, listener] = args;
+        const callback = callbackMap.get(listener);
+        if (callback) {
+          callbackMap.delete(listener);
+          const modifiedArgs = args.slice();
+          modifiedArgs[1] = callback;
+          return Reflect.apply(target, thisArg, modifiedArgs);
+        }
+        return Reflect.apply(target, thisArg, args);
+      }
+    });
+    req.on("end", () => {
+      try {
+        const body = Buffer.concat(chunks).toString("utf-8");
+        if (body) {
+          const bodyByteLength2 = Buffer.byteLength(body, "utf-8");
+          const truncatedBody = bodyByteLength2 > maxBodySize ? `${Buffer.from(body).subarray(0, maxBodySize - 3).toString("utf-8")}...` : body;
+          isolationScope.setSDKProcessingMetadata({ normalizedRequest: { data: truncatedBody } });
+        }
+      } catch (error4) {
+        if (DEBUG_BUILD2) {
+          debug.error(INTEGRATION_NAME7, "Error building captured request body", error4);
+        }
+      }
+    });
+  } catch (error4) {
+    if (DEBUG_BUILD2) {
+      debug.error(INTEGRATION_NAME7, "Error patching request to capture body", error4);
+    }
+  }
+}
+

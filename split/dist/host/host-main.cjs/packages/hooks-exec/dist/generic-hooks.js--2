@@ -1,0 +1,6 @@
+// ../packages/hooks-exec/dist/generic-hooks.js
+var logger34 = createLogger("generic-hooks");
+function getToolCallIdFromArgs(args) {
+  return args.toolCallId;
+}
+

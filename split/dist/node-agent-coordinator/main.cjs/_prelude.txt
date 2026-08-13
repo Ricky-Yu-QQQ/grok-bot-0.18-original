@@ -1,0 +1,1332 @@
+
+const __mod=require('node:module');const __p=require('node:path');const __depsDir=__p.join(__dirname,'..','deps');process.env.NODE_PATH=__depsDir+(process.env.NODE_PATH?__p.delimiter+process.env.NODE_PATH:'');__mod.Module._initPaths();const __import_meta_url=require('node:url').pathToFileURL(__filename).href;
+"use strict";
+
+// src/node-agent-coordinator/main.ts
+var import_node_os = require("node:os");
+
+// dune/src/internal/scheduling/clock.ts
+var realClock = {
+  now: () => Date.now(),
+  monotonicNow: () => performance.now(),
+  schedule(delayMs, fn) {
+    assertDelay(delayMs);
+    let active = true;
+    const timer = globalThis.setTimeout(() => {
+      if (!active) return;
+      active = false;
+      fn();
+    }, delayMs);
+    timer.unref?.();
+    return {
+      dispose() {
+        if (!active) return;
+        active = false;
+        globalThis.clearTimeout(timer);
+      }
+    };
+  }
+};
+function assertDelay(delayMs) {
+  if (!Number.isFinite(delayMs) || delayMs < 0) {
+    throw new RangeError("delayMs must be a finite non-negative number");
+  }
+}
+
+// dune/src/internal/scheduling/policies.ts
+var DeadlineExceededError = class extends Error {
+  constructor(policyName) {
+    super(`Deadline exceeded for ${policyName}`);
+    this.policyName = policyName;
+    this.name = "DeadlineExceededError";
+  }
+  policyName;
+  code = "deadline_exceeded";
+};
+function createDeadlinePolicy(clock, options) {
+  assertName(options.name);
+  assertDuration(options.timeoutMs, "timeoutMs");
+  return {
+    name: options.name,
+    async run(work, signal) {
+      if (signal?.aborted) throw abortReason(signal);
+      const controller = new AbortController();
+      let rejectTimeout = () => {
+      };
+      const timeout = new Promise((_, reject2) => {
+        rejectTimeout = reject2;
+      });
+      let rejectCancellation = () => {
+      };
+      const cancellation = new Promise((_, reject2) => {
+        rejectCancellation = reject2;
+      });
+      let removeAbortListener = () => {
+      };
+      if (signal != null) {
+        const abort = () => {
+          const reason = abortReason(signal);
+          rejectCancellation(reason);
+          controller.abort(reason);
+        };
+        signal.addEventListener("abort", abort, { once: true });
+        removeAbortListener = () => signal.removeEventListener("abort", abort);
+      }
+      const deadline = clock.schedule(options.timeoutMs, () => {
+        const error = new DeadlineExceededError(options.name);
+        rejectTimeout(error);
+        controller.abort(error);
+      });
+      try {
+        return await Promise.race([work(controller.signal), timeout, cancellation]);
+      } finally {
+        deadline.dispose();
+        removeAbortListener();
+      }
+    }
+  };
+}
+function createRetryPolicy(clock, options) {
+  assertName(options.name);
+  assertPositiveInteger(options.maxAttempts, "maxAttempts");
+  assertDuration(options.initialDelayMs, "initialDelayMs");
+  assertDuration(options.maxDelayMs, "maxDelayMs");
+  if (options.maxDelayMs < options.initialDelayMs) {
+    throw new RangeError("maxDelayMs must be at least initialDelayMs");
+  }
+  const backoffFactor = options.backoffFactor ?? 2;
+  if (!Number.isFinite(backoffFactor) || backoffFactor < 1) {
+    throw new RangeError("backoffFactor must be a finite number at least 1");
+  }
+  const shouldRetry = options.shouldRetry ?? (() => true);
+  const policy = {
+    name: options.name,
+    schedule(attempt, signal) {
+      assertPositiveInteger(attempt, "attempt");
+      const growth = Math.min(backoffFactor ** (attempt - 1), Number.MAX_VALUE);
+      const delayMs = Math.min(options.maxDelayMs, options.initialDelayMs * growth);
+      return createDelay(clock, delayMs, signal);
+    },
+    async runWithRetry(work, signal) {
+      const workSignal = signal ?? new AbortController().signal;
+      let rejectCancellation = () => {
+      };
+      const cancellation = new Promise((_, reject2) => {
+        rejectCancellation = reject2;
+      });
+      let removeAbortListener = () => {
+      };
+      if (signal != null) {
+        const abort = () => rejectCancellation(abortReason(signal));
+        signal.addEventListener("abort", abort, { once: true });
+        removeAbortListener = () => signal.removeEventListener("abort", abort);
+      }
+      try {
+        for (let attempt = 1; ; attempt += 1) {
+          if (signal?.aborted) throw abortReason(signal);
+          try {
+            return await Promise.race([work(attempt, workSignal), cancellation]);
+          } catch (error) {
+            if (signal?.aborted) throw abortReason(signal);
+            if (attempt >= options.maxAttempts || !shouldRetry(error, attempt)) {
+              throw error;
+            }
+            const delay = policy.schedule(attempt, signal);
+            try {
+              await delay.elapsed;
+            } finally {
+              delay.dispose();
+            }
+          }
+        }
+      } finally {
+        removeAbortListener();
+      }
+    }
+  };
+  return policy;
+}
+function createPollingPolicy(clock, options) {
+  assertName(options.name);
+  assertDuration(options.intervalMs, "intervalMs");
+  if (options.intervalMs === 0) {
+    throw new RangeError("intervalMs must be greater than 0");
+  }
+  return {
+    name: options.name,
+    start(tick, signal) {
+      let active = true;
+      let scheduled;
+      let removeAbortListener = () => {
+      };
+      const dispose = () => {
+        if (!active) return;
+        active = false;
+        scheduled?.dispose();
+        scheduled = void 0;
+        removeAbortListener();
+      };
+      const run = () => {
+        scheduled = void 0;
+        if (!active) return;
+        let completion;
+        try {
+          completion = tick();
+        } catch {
+          dispose();
+          return;
+        }
+        void completion.then(
+          () => {
+            if (!active) return;
+            scheduled = clock.schedule(options.intervalMs, run);
+          },
+          () => dispose()
+        );
+      };
+      const polling = { dispose };
+      if (signal?.aborted) {
+        dispose();
+        return polling;
+      }
+      if (signal != null) {
+        signal.addEventListener("abort", dispose, { once: true });
+        removeAbortListener = () => signal.removeEventListener("abort", dispose);
+      }
+      run();
+      return polling;
+    }
+  };
+}
+function createIdleWatchdogPolicy(clock, options) {
+  assertName(options.name, "name");
+  assertDuration(options.idleMs, "idleMs");
+  return {
+    name: options.name,
+    arm(onIdle) {
+      let active = true;
+      let scheduled;
+      const rearm = () => {
+        scheduled?.dispose();
+        scheduled = clock.schedule(options.idleMs, () => {
+          scheduled = void 0;
+          onIdle();
+        });
+      };
+      rearm();
+      return {
+        kick() {
+          if (!active) return;
+          rearm();
+        },
+        dispose() {
+          if (!active) return;
+          active = false;
+          scheduled?.dispose();
+          scheduled = void 0;
+        }
+      };
+    }
+  };
+}
+function createExpiryPolicy(clock, options) {
+  assertName(options.name, "name");
+  assertDuration(options.ttlMs, "ttlMs");
+  const pending = /* @__PURE__ */ new Map();
+  return {
+    name: options.name,
+    arm(key, onExpire) {
+      pending.get(key)?.dispose();
+      const scheduled = clock.schedule(options.ttlMs, () => {
+        pending.delete(key);
+        onExpire();
+      });
+      pending.set(key, scheduled);
+      return {
+        dispose() {
+          const isCurrentArming = pending.get(key) === scheduled;
+          if (!isCurrentArming) return;
+          pending.delete(key);
+          scheduled.dispose();
+        }
+      };
+    }
+  };
+}
+function createDelay(clock, delayMs, signal) {
+  let settled = false;
+  let resolveElapsed = () => {
+  };
+  let rejectElapsed = () => {
+  };
+  const elapsed = new Promise((resolve, reject2) => {
+    resolveElapsed = resolve;
+    rejectElapsed = reject2;
+  });
+  void elapsed.catch(() => {
+  });
+  let removeAbortListener = () => {
+  };
+  const scheduled = clock.schedule(delayMs, () => {
+    if (settled) return;
+    settled = true;
+    removeAbortListener();
+    resolveElapsed();
+  });
+  const cancel = (reason) => {
+    if (settled) return;
+    settled = true;
+    scheduled.dispose();
+    removeAbortListener();
+    rejectElapsed(reason);
+  };
+  if (signal?.aborted) {
+    cancel(abortReason(signal));
+  } else if (signal != null) {
+    const abort = () => cancel(abortReason(signal));
+    signal.addEventListener("abort", abort, { once: true });
+    removeAbortListener = () => signal.removeEventListener("abort", abort);
+  }
+  return {
+    elapsed,
+    dispose: () => cancel(createAbortError())
+  };
+}
+function abortReason(signal) {
+  return signal.reason ?? createAbortError();
+}
+function createAbortError() {
+  const error = new Error("Operation aborted");
+  error.name = "AbortError";
+  return error;
+}
+function assertName(name, field = "name") {
+  if (name.trim().length === 0) {
+    throw new TypeError(`${field} must not be empty`);
+  }
+}
+function assertDuration(value, name) {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError(`${name} must be a finite non-negative number`);
+  }
+}
+function assertPositiveInteger(value, name) {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new RangeError(`${name} must be a positive integer`);
+  }
+}
+
+// dune/src/scheduling.ts
+function createDeadlinePolicy2(options) {
+  return createDeadlinePolicy(realClock, options);
+}
+function createRetryPolicy2(options) {
+  return createRetryPolicy(realClock, options);
+}
+function createPollingPolicy2(options) {
+  return createPollingPolicy(realClock, options);
+}
+function createIdleWatchdogPolicy2(options) {
+  return createIdleWatchdogPolicy(realClock, options);
+}
+function createExpiryPolicy2(options) {
+  return createExpiryPolicy(realClock, options);
+}
+
+// src/shared/webauthn-gateway.ts
+var GATEWAY_WEBAUTHN_REQUESTS_PATH = "/webauthn/requests";
+var GATEWAY_WEBAUTHN_RESPONSES_PATH = "/webauthn/responses";
+var SAND_WEBAUTHN_HEARTBEAT_INTERVAL_MS = 1e4;
+
+// src/node-agent-coordinator/gateway/sse-block-decoder.ts
+var LF = 10;
+var SseBlockDecoder = class {
+  constructor(onBlock) {
+    this.onBlock = onBlock;
+  }
+  onBlock;
+  decoder = new TextDecoder();
+  parts = [];
+  prevEndedWithLf = false;
+  push(bytes) {
+    const chunk = this.decoder.decode(bytes, { stream: true });
+    if (chunk.length === 0) return;
+    let start = 0;
+    if (this.prevEndedWithLf && chunk.charCodeAt(0) === LF) {
+      const joined = this.parts.length === 1 ? this.parts[0] ?? "" : this.parts.join("");
+      this.onBlock(joined.slice(0, joined.length - 1));
+      this.parts.length = 0;
+      start = 1;
+    }
+    let separator = chunk.indexOf("\n\n", start);
+    while (separator >= 0) {
+      if (this.parts.length === 0) {
+        this.onBlock(chunk.slice(start, separator));
+      } else {
+        this.parts.push(chunk.slice(start, separator));
+        this.onBlock(this.parts.join(""));
+        this.parts.length = 0;
+      }
+      start = separator + 2;
+      separator = chunk.indexOf("\n\n", start);
+    }
+    const tail = start === 0 ? chunk : chunk.slice(start);
+    if (tail.length > 0) this.parts.push(tail);
+    const last = this.parts.length > 0 ? this.parts[this.parts.length - 1] ?? "" : "";
+    this.prevEndedWithLf = last.length > 0 && last.charCodeAt(last.length - 1) === LF;
+  }
+};
+
+// src/node-agent-coordinator/webauthn/provider.ts
+var WebAuthnChannelError = class extends Error {
+  name = "WebAuthnChannelError";
+};
+function createWebAuthnProvider(options) {
+  const log = options.log ?? (() => {
+  });
+  let lifetime;
+  let providerId;
+  const inFlight = /* @__PURE__ */ new Map();
+  function headersFor(connection) {
+    return {
+      ...connection.headers ?? {},
+      ...connection.token === void 0 ? {} : { authorization: `Bearer ${connection.token}` }
+    };
+  }
+  async function postFrames(connection, frames, signal) {
+    const batch = providerId === void 0 ? { frames } : { providerId, frames };
+    const response = await fetch(`${connection.baseUrl}${GATEWAY_WEBAUTHN_RESPONSES_PATH}`, {
+      method: "POST",
+      headers: {
+        ...headersFor(connection),
+        "content-type": "application/json"
+      },
+      body: JSON.stringify(batch),
+      ...signal === void 0 ? {} : { signal }
+    });
+    if (!response.ok) {
+      throw new WebAuthnChannelError(`webauthn response POST rejected: HTTP ${response.status}`);
+    }
+  }
+  async function runCeremony(connection, requestId, ceremony) {
+    const attempt = new AbortController();
+    inFlight.set(requestId, attempt);
+    log(`ceremony ${requestId}: ${ceremony.kind} for ${ceremony.origin}`);
+    let failedStageIfThrown = options.consent === void 0 ? { stage: "sign", outcome: "failed" } : { stage: "grant", outcome: "failed" };
+    let frames;
+    try {
+      const consent = await options.consent?.requestConsent(ceremony, attempt.signal);
+      if (consent !== void 0 && !consent.approved) {
+        await postFrames(connection, [
+          { kind: "stage", requestId, stage: "grant", outcome: "declined" },
+          {
+            kind: "error",
+            requestId,
+            name: "NotAllowedError",
+            message: "The security key request was declined on your computer."
+          }
+        ]);
+        inFlight.delete(requestId);
+        return;
+      }
+      if (consent !== void 0) {
+        failedStageIfThrown = { stage: "sign", outcome: "failed" };
+        await postFrames(
+          connection,
+          [{ kind: "stage", requestId, stage: "grant", outcome: "ok" }],
+          attempt.signal
+        ).catch((error) => log(`grant stage frame failed: ${String(error)}`));
+      }
+      if (attempt.signal.aborted) {
+        return;
+      }
+      const result = await options.signer.sign(ceremony, attempt.signal, consent);
+      if (result.ok) {
+        frames = [
+          { kind: "stage", requestId, stage: "sign", outcome: "ok" },
+          { kind: "result", requestId, credentialJson: result.credentialJson }
+        ];
+      } else {
+        frames = [
+          { kind: "stage", requestId, stage: "sign", outcome: "failed" },
+          {
+            kind: "error",
+            requestId,
+            name: result.error.name,
+            message: result.error.message,
+            ...result.error.code === void 0 ? {} : { code: result.error.code }
+          }
+        ];
+      }
+    } catch (error) {
+      frames = [
+        { kind: "stage", requestId, ...failedStageIfThrown },
+        {
+          kind: "error",
+          requestId,
+          name: "NotAllowedError",
+          message: `the security key could not complete the request: ${error instanceof Error ? error.message : String(error)}`
+        }
+      ];
+    } finally {
+      options.consent?.finish();
+      inFlight.delete(requestId);
+    }
+    if (attempt.signal.aborted) {
+      return;
+    }
+    try {
+      await (options.deliveryPolicy === void 0 ? postFrames(connection, frames) : options.deliveryPolicy.runWithRetry(
+        () => postFrames(connection, frames),
+        attempt.signal
+      ));
+    } catch (error) {
+      log(`ceremony ${requestId} result could not be delivered: ${String(error)}`);
+    }
+  }
+  function handleFrame(connection, frame) {
+    switch (frame.kind) {
+      case "welcome":
+        providerId = frame.providerId;
+        void postFrames(connection, [
+          {
+            kind: "hello",
+            ...options.computerId === void 0 ? {} : { computerId: options.computerId },
+            ...options.label === void 0 ? {} : { label: options.label }
+          }
+        ]).catch((error) => log(`hello frame failed: ${String(error)}`));
+        break;
+      case "ceremony":
+        void runCeremony(connection, frame.requestId, frame.ceremony);
+        break;
+      case "cancel":
+        inFlight.get(frame.requestId)?.abort();
+        inFlight.delete(frame.requestId);
+        break;
+    }
+  }
+  async function connectOnce(signal) {
+    const connection = await options.resolveConnection();
+    const response = await fetch(`${connection.baseUrl}${GATEWAY_WEBAUTHN_REQUESTS_PATH}`, {
+      headers: headersFor(connection),
+      signal
+    });
+    if (!response.ok || response.body == null) {
+      throw new WebAuthnChannelError(`webauthn request stream refused: HTTP ${response.status}`);
+    }
+    log("webauthn request stream open");
+    providerId = void 0;
+    const decoder = new SseBlockDecoder((block) => {
+      for (const line of block.split("\n")) {
+        if (!line.startsWith("data:")) continue;
+        try {
+          handleFrame(
+            connection,
+            JSON.parse(line.slice("data:".length).trim())
+          );
+        } catch (error) {
+          log(`dropped an unparseable request frame: ${String(error)}`);
+        }
+      }
+    });
+    const heartbeat = options.heartbeatPolicy.start(async () => {
+      try {
+        await postFrames(connection, [{ kind: "ping" }]);
+      } catch (error) {
+        log(`heartbeat failed: ${String(error)}`);
+      }
+    }, signal);
+    try {
+      for await (const chunk of response.body) {
+        decoder.push(chunk);
+      }
+    } finally {
+      heartbeat.dispose();
+      for (const attempt of inFlight.values()) attempt.abort();
+      inFlight.clear();
+    }
+    throw new WebAuthnChannelError("webauthn request stream closed");
+  }
+  return {
+    start() {
+      if (lifetime !== void 0) return;
+      const controller = new AbortController();
+      lifetime = controller;
+      void options.reconnectPolicy.runWithRetry(async (_attempt, signal) => {
+        await connectOnce(signal);
+      }, controller.signal).catch((error) => {
+        if (controller.signal.aborted) return;
+        log(`webauthn provider gave up: ${String(error)}`);
+      });
+    },
+    stop() {
+      lifetime?.abort();
+      lifetime = void 0;
+    }
+  };
+}
+
+// src/node-agent-coordinator/webauthn/signer.ts
+var import_node_child_process = require("node:child_process");
+var import_node_fs = require("node:fs");
+var import_node_path = require("node:path");
+var SIGNER_EVENT_PREFIX = "[signer-event] ";
+function describeSignerEventAsStatus(event) {
+  switch (event.kind) {
+    case "presence-required":
+      return "Touch your security key now";
+    case "select-device":
+      return "Touch the security key you want to use";
+    case "pin-not-set":
+      return "This security key has no PIN set, but the site asked for one";
+    case "pin-blocked":
+      return "Your security key is locked";
+    case "uv-blocked":
+      return "Your security key's fingerprint check is locked";
+    case "uv-invalid":
+      return "That didn't match \u2014 try again on the key";
+    case "pin-required":
+    case "pin-invalid":
+      return void 0;
+  }
+}
+function failure(error) {
+  return { ok: false, error };
+}
+var SIGNER_BINARY = process.platform === "win32" ? "sand-webauthn-signer.exe" : "sand-webauthn-signer";
+function devRepoRoot(override) {
+  if (override !== void 0) return override;
+  return (0, import_node_path.join)(__dirname, "..", "..", "..");
+}
+function resolveWebAuthnSignerPath(options) {
+  const override = process.env.SAND_WEBAUTHN_SIGNER_PATH;
+  if (override !== void 0 && override.length > 0) {
+    return (0, import_node_fs.existsSync)(override) ? override : void 0;
+  }
+  const candidates = options.isPackaged ? [
+    (0, import_node_path.join)(
+      process.resourcesPath ?? "",
+      // asarUnpack keeps dist/native out of the archive.
+      "app.asar.unpacked",
+      "dist",
+      "native",
+      SIGNER_BINARY
+    )
+  ] : [
+    (0, import_node_path.join)(devRepoRoot(options.repoRoot), "target", "release", SIGNER_BINARY),
+    (0, import_node_path.join)(devRepoRoot(options.repoRoot), "target", "debug", SIGNER_BINARY)
+  ];
+  return candidates.find((candidate) => (0, import_node_fs.existsSync)(candidate));
+}
+function parseSignerEvent(body, log) {
+  try {
+    return JSON.parse(body);
+  } catch (error) {
+    log(`unreadable signer event ${body}: ${String(error)}`);
+    return void 0;
+  }
+}
+function createSpawnedWebAuthnSigner(options) {
+  const log = options.log ?? (() => {
+  });
+  return {
+    sign(ceremony, signal, approved) {
+      return new Promise((resolve) => {
+        const child = (0, import_node_child_process.spawn)(options.binaryPath, [], { stdio: ["pipe", "pipe", "pipe"] });
+        let stdout = "";
+        let stderr = "";
+        let settled = false;
+        const settle = (result) => {
+          if (settled) return;
+          settled = true;
+          signal.removeEventListener("abort", onAbort);
+          resolve(result);
+        };
+        function onAbort() {
+          child.kill("SIGTERM");
+          settle(
+            failure({
+              name: "NotAllowedError",
+              code: "cancelled_or_timeout",
+              message: "the security key request was cancelled"
+            })
+          );
+        }
+        signal.addEventListener("abort", onAbort, { once: true });
+        child.stdin.on("error", (error) => log(`signer stdin: ${error.message}`));
+        const send = (reply) => {
+          if (settled || child.stdin.destroyed) return;
+          child.stdin.write(`${JSON.stringify(reply)}
+`);
+        };
+        let promptsInOrder = Promise.resolve();
+        const promptId = approved?.promptId ?? void 0;
+        const answerPin = (request) => {
+          promptsInOrder = promptsInOrder.then(async () => {
+            const pin = promptId === void 0 ? void 0 : await options.onPinRequest?.(request, promptId);
+            send(pin === void 0 || pin === "" ? { kind: "cancel" } : { kind: "pin", pin });
+          }).catch((error) => {
+            log(`pin prompt failed: ${String(error)}`);
+            send({ kind: "cancel" });
+          });
+        };
+        const handleEvent = (event) => {
+          if (event.kind === "pin-required") {
+            answerPin({ invalid: false });
+            return;
+          }
+          if (event.kind === "pin-invalid") {
+            answerPin({
+              invalid: true,
+              ...event.retries == null ? {} : { retries: event.retries }
+            });
+            return;
+          }
+          const status = describeSignerEventAsStatus(event);
+          if (status !== void 0) options.onStatus?.(status);
+        };
+        child.stdout.on("data", (chunk) => {
+          stdout += String(chunk);
+        });
+        let pendingLine = "";
+        child.stderr.on("data", (chunk) => {
+          const text = String(chunk);
+          stderr += text;
+          pendingLine += text;
+          let newline = pendingLine.indexOf("\n");
+          while (newline >= 0) {
+            const line = pendingLine.slice(0, newline).trim();
+            pendingLine = pendingLine.slice(newline + 1);
+            newline = pendingLine.indexOf("\n");
+            if (!line.startsWith(SIGNER_EVENT_PREFIX)) continue;
+            const event = parseSignerEvent(line.slice(SIGNER_EVENT_PREFIX.length), log);
+            if (event === void 0) continue;
+            handleEvent(event);
+          }
+        });
+        child.on("error", (error) => {
+          settle(
+            failure({
+              name: "NotAllowedError",
+              code: "helper_spawn_failed",
+              message: `could not start the security key helper: ${error.message}`
+            })
+          );
+        });
+        child.on("close", (code) => {
+          if (stderr.length > 0) log(`signer stderr: ${stderr.trim()}`);
+          if (stdout.length === 0) {
+            settle(
+              failure({
+                name: "NotAllowedError",
+                code: "helper_no_result",
+                message: `the security key helper exited with code ${code} and no result`
+              })
+            );
+            return;
+          }
+          try {
+            settle(JSON.parse(stdout));
+          } catch (error) {
+            settle(
+              failure({
+                name: "NotAllowedError",
+                code: "helper_no_result",
+                message: `unreadable result from the security key helper: ${String(error)}`
+              })
+            );
+          }
+        });
+        const windowHandle = approved?.windowHandle;
+        child.stdin.write(
+          `${JSON.stringify(windowHandle === void 0 ? ceremony : { ...ceremony, windowHandle })}
+`
+        );
+      });
+    }
+  };
+}
+
+// dune/src/internal/rpc/contract.ts
+function declareRpcContract(edge, ...events) {
+  return { edge, hasEvents: events.length > 0 };
+}
+
+// src/shared/rpc/coordinator-main.ts
+var coordinatorMainRpcContract = declareRpcContract("coordinator-main");
+var COORDINATOR_MAIN_METHOD_TABLE = {
+  uploadAttachment: { args: "object" },
+  readAttachmentImage: { args: "object" },
+  readAttachmentText: { args: "object" },
+  readAttachmentChunk: { args: "object" },
+  getHostSettings: { args: "none" },
+  setHostSettings: { args: "object" },
+  setBoxSecrets: { args: "object" },
+  refreshMcp: { args: "object" },
+  listBoxMcpServers: { args: "object" },
+  updateForeverBox: { args: "object" },
+  setWindowFocused: { args: "object" },
+  getHostStatus: { args: "none" },
+  // DEV-ONLY rows: the agent-data legs behind the control-sand driver's
+  // sandDev capability. They exist so the driver's setup capability
+  // survives the bridge deletion — main.cts registers the sand:dev-*
+  // handlers onto the legs facade only under its unpackaged +
+  // SAND_DEV_CAPABILITY dual gate, and preload-sand-dev.cts is their only
+  // caller, so packaged builds never expose the callers. Each row is ALSO
+  // a renderer-table member (the renderer's own roster/outline/subagent
+  // reads are these same gateway methods): the one sanctioned overlap
+  // between the two data-port tables, pinned by coordinator-main.test.ts.
+  listAgents: { args: "none" },
+  createAgent: { args: "object" },
+  deleteAgents: { args: "object" },
+  getConversationOutline: { args: "object" },
+  getSubagents: { args: "object" },
+  setDevGatewayOffline: { args: "object" },
+  setGatewayPaused: { args: "object" }
+};
+function isCoordinatorMainMethod(name) {
+  return Object.hasOwn(COORDINATOR_MAIN_METHOD_TABLE, name);
+}
+
+// src/shared/rpc/coordinator-port.ts
+var COORDINATOR_PROTOCOL_VERSION = 1;
+var COORDINATOR_UNKNOWN_METHOD = "unknown-method";
+var COORDINATOR_CANCELLED = "cancelled";
+function reject(detail) {
+  return { accepted: false, rejection: { code: "malformed-frame", detail } };
+}
+function accept(frame) {
+  return { accepted: true, frame };
+}
+function isRecord(value) {
+  return typeof value === "object" && value !== null;
+}
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.length > 0;
+}
+function parseCoordinatorFrame(value) {
+  if (!isRecord(value)) return reject("frame must be an object");
+  switch (value.kind) {
+    case "lifecycle":
+      return parseLifecycle(value);
+    case "request": {
+      if (!isNonEmptyString(value.requestId)) {
+        return reject("request.requestId must be a non-empty string");
+      }
+      if (!isNonEmptyString(value.method)) {
+        return reject("request.method must be a non-empty string");
+      }
+      if (!("args" in value)) return reject("request.args is missing");
+      return accept({
+        kind: "request",
+        requestId: value.requestId,
+        method: value.method,
+        args: value.args
+      });
+    }
+    case "cancel": {
+      if (!isNonEmptyString(value.requestId)) {
+        return reject("cancel.requestId must be a non-empty string");
+      }
+      return accept({ kind: "cancel", requestId: value.requestId });
+    }
+    case "reply": {
+      if (!isNonEmptyString(value.requestId)) {
+        return reject("reply.requestId must be a non-empty string");
+      }
+      const outcome = parseReplyOutcome(value.outcome);
+      if (outcome == null) return reject("reply.outcome is not a valid outcome");
+      return accept({ kind: "reply", requestId: value.requestId, outcome });
+    }
+    case "event": {
+      if (!isNonEmptyString(value.family)) {
+        return reject("event.family must be a non-empty string");
+      }
+      if (!("payload" in value)) return reject("event.payload is missing");
+      return accept({ kind: "event", family: value.family, payload: value.payload });
+    }
+    default:
+      return reject("frame.kind must be lifecycle, request, cancel, reply, or event");
+  }
+}
+function parseLifecycle(value) {
+  switch (value.phase) {
+    case "hello":
+    case "ready": {
+      if (typeof value.protocolVersion !== "number") {
+        return reject(`lifecycle.${value.phase}.protocolVersion must be a number`);
+      }
+      return accept({
+        kind: "lifecycle",
+        phase: value.phase,
+        protocolVersion: value.protocolVersion
+      });
+    }
+    case "shutdown": {
+      if (value.reason !== "requested" && value.reason !== "protocol-error") {
+        return reject("lifecycle.shutdown.reason must be requested or protocol-error");
+      }
+      if (value.reason === "protocol-error") {
+        if (typeof value.detail !== "string" || value.detail.length === 0) {
+          return reject(
+            "lifecycle.shutdown.detail must name the breach for a protocol-error shutdown"
+          );
+        }
+      } else if (value.detail !== null) {
+        return reject("lifecycle.shutdown.detail must be null for a requested shutdown");
+      }
+      return accept({
+        kind: "lifecycle",
+        phase: "shutdown",
+        reason: value.reason,
+        detail: value.detail
+      });
+    }
+    default:
+      return reject("lifecycle.phase must be hello, ready, or shutdown");
+  }
+}
+function parseReplyOutcome(value) {
+  if (!isRecord(value)) return null;
+  if (value.status === "ok") {
+    if (!("value" in value)) return null;
+    return { status: "ok", value: value.value };
+  }
+  if (value.status === "failed") {
+    if (!isRecord(value.failure)) return null;
+    const { code, message, transportKind } = value.failure;
+    if (!isNonEmptyString(code) || typeof message !== "string") return null;
+    return {
+      status: "failed",
+      failure: {
+        code,
+        message,
+        ...isNonEmptyString(transportKind) ? { transportKind } : {}
+      }
+    };
+  }
+  return null;
+}
+function parseCoordinatorBootstrap(value) {
+  if (!isRecord(value) || !isRecord(value.processConfig)) {
+    return {
+      accepted: false,
+      rejection: { code: "malformed-frame", detail: "bootstrap.processConfig must be an object" }
+    };
+  }
+  const rejectField = (detail) => ({
+    accepted: false,
+    rejection: { code: "malformed-frame", detail }
+  });
+  const { appVersion, isPackaged, dataDir } = value.processConfig;
+  if (!isNonEmptyString(appVersion)) {
+    return rejectField("bootstrap.processConfig.appVersion must be a non-empty string");
+  }
+  if (typeof isPackaged !== "boolean") {
+    return rejectField("bootstrap.processConfig.isPackaged must be a boolean");
+  }
+  if (!isNonEmptyString(dataDir)) {
+    return rejectField("bootstrap.processConfig.dataDir must be a non-empty string");
+  }
+  return {
+    accepted: true,
+    bootstrap: { processConfig: { appVersion, isPackaged, dataDir } }
+  };
+}
+var COORDINATOR_TRANSPORT_STATE_FAMILY = "coordinator-transport-state";
+var COORDINATOR_CONTROL_CHANNEL = "coordinator-control";
+function asCoordinatorControlEnvelope(value) {
+  if (!isRecord(value) || value.channel !== COORDINATOR_CONTROL_CHANNEL) return null;
+  if (!("frame" in value)) return null;
+  return { channel: COORDINATOR_CONTROL_CHANNEL, frame: value.frame };
+}
+var COORDINATOR_MAIN_DATA_CHANNEL = "coordinator-main-data";
+function asCoordinatorMainDataEnvelope(value) {
+  if (!isRecord(value) || value.channel !== COORDINATOR_MAIN_DATA_CHANNEL) return null;
+  if (!("frame" in value)) return null;
+  return { channel: COORDINATOR_MAIN_DATA_CHANNEL, frame: value.frame };
+}
+
+// src/shared/send-acceptance.ts
+var HOST_ACCOUNT_SLOT = "host";
+
+// src/node-agent-coordinator/carrier.ts
+var BOOTSTRAP_FLAG = "--bootstrap=";
+function isPortLike(value) {
+  if (typeof value !== "object" || value == null) return false;
+  const candidate = value;
+  return typeof candidate.postMessage === "function" && typeof candidate.on === "function";
+}
+function adoptForkIpc(argv) {
+  const argument = argv.find((value) => value.startsWith(BOOTSTRAP_FLAG));
+  if (argument == null) {
+    return { adopted: false, rejection: { detail: "missing --bootstrap argument" } };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(argument.slice(BOOTSTRAP_FLAG.length));
+  } catch {
+    return { adopted: false, rejection: { detail: "--bootstrap is not valid JSON" } };
+  }
+  const intake = parseCoordinatorBootstrap(parsed);
+  if (!intake.accepted) {
+    return { adopted: false, rejection: { detail: intake.rejection.detail } };
+  }
+  const send = process.send?.bind(process);
+  if (send == null) {
+    return {
+      adopted: false,
+      rejection: { detail: "no renderer data channel was transferred" }
+    };
+  }
+  let channelClosed = false;
+  const closeChannel = () => {
+    if (channelClosed) return;
+    channelClosed = true;
+    if (process.connected) process.disconnect();
+  };
+  const post = (value) => {
+    try {
+      send(value, () => {
+      });
+    } catch {
+    }
+  };
+  let bound = false;
+  return {
+    adopted: true,
+    carrier: {
+      kind: "fork-ipc",
+      bootstrap: intake.bootstrap,
+      control: {
+        post: (frame) => post({ channel: COORDINATOR_CONTROL_CHANNEL, frame }),
+        close: closeChannel
+      },
+      data: { post, close: closeChannel },
+      mainData: {
+        post: (frame) => post({ channel: COORDINATOR_MAIN_DATA_CHANNEL, frame }),
+        close: closeChannel
+      },
+      exitProcess(exitCode) {
+        process.exitCode = exitCode;
+      },
+      bind(intakeHandlers) {
+        if (bound) return;
+        bound = true;
+        process.on("message", (value) => {
+          const controlEnvelope = asCoordinatorControlEnvelope(value);
+          if (controlEnvelope != null) {
+            intakeHandlers.onControlFrame(controlEnvelope.frame);
+            return;
+          }
+          const mainDataEnvelope = asCoordinatorMainDataEnvelope(value);
+          if (mainDataEnvelope != null) {
+            intakeHandlers.onMainDataFrame(mainDataEnvelope.frame);
+            return;
+          }
+          intakeHandlers.onDataFrame(value);
+        });
+        process.on("disconnect", () => {
+          channelClosed = true;
+          intakeHandlers.onClosed();
+        });
+      }
+    }
+  };
+}
+function adoptParentPort(parentPort, handoff) {
+  void parentPort;
+  const body = handoff.data;
+  const intake = parseCoordinatorBootstrap(
+    typeof body === "object" && body != null && "bootstrap" in body ? body.bootstrap : null
+  );
+  if (!intake.accepted) {
+    return { adopted: false, rejection: { detail: intake.rejection.detail } };
+  }
+  const [controlPort, dataPort, mainDataPort] = handoff.ports;
+  if (!isPortLike(controlPort) || !isPortLike(dataPort) || !isPortLike(mainDataPort)) {
+    return {
+      adopted: false,
+      rejection: { detail: "parent handoff did not transfer three message ports" }
+    };
+  }
+  const closed = { control: false, data: false, mainData: false };
+  const closePort = (port, key) => {
+    if (closed[key]) return;
+    closed[key] = true;
+    port.close?.();
+  };
+  const postTo = (port, key, value) => {
+    if (closed[key]) return;
+    try {
+      port.postMessage(value);
+    } catch {
+    }
+  };
+  let bound = false;
+  return {
+    adopted: true,
+    carrier: {
+      kind: "parent-port",
+      bootstrap: intake.bootstrap,
+      control: {
+        post: (frame) => postTo(controlPort, "control", frame),
+        close: () => closePort(controlPort, "control")
+      },
+      data: {
+        post: (value) => postTo(dataPort, "data", value),
+        close: () => closePort(dataPort, "data")
+      },
+      mainData: {
+        post: (value) => postTo(mainDataPort, "mainData", value),
+        close: () => closePort(mainDataPort, "mainData")
+      },
+      exitProcess(exitCode) {
+        process.exitCode = exitCode;
+        process.exit(exitCode);
+      },
+      bind(intakeHandlers) {
+        if (bound) return;
+        bound = true;
+        controlPort.on("message", (event) => intakeHandlers.onControlFrame(event.data));
+        controlPort.on("close", () => {
+          closed.control = true;
+          intakeHandlers.onClosed();
+        });
+        dataPort.on("message", (event) => intakeHandlers.onDataFrame(event.data));
+        dataPort.on("close", () => {
+          closed.data = true;
+          intakeHandlers.onClosed();
+        });
+        mainDataPort.on("message", (event) => intakeHandlers.onMainDataFrame(event.data));
+        mainDataPort.on("close", () => {
+          closed.mainData = true;
+          intakeHandlers.onClosed();
+        });
+        controlPort.start?.();
+        dataPort.start?.();
+        mainDataPort.start?.();
+      }
+    }
+  };
+}
+function adoptCarrier() {
+  const parentPort = process.parentPort;
+  if (parentPort != null && isPortLike(parentPort)) {
+    return new Promise((resolve) => {
+      parentPort.on("message", (event) => {
+        resolve(
+          adoptParentPort(parentPort, {
+            data: event.data,
+            ports: event.ports ?? []
+          })
+        );
+      });
+      parentPort.start?.();
+    });
+  }
+  return Promise.resolve(adoptForkIpc(process.argv));
+}
+
+// src/node-agent-coordinator/control-port-client.ts
+var ControlPortCallError = class extends Error {
+  code;
+  constructor(code, message) {
+    super(`${code}: ${message}`);
+    this.name = "ControlPortCallError";
+    this.code = code;
+  }
+};
+function createControlPortClient(endpoint) {
+  let phase = "serving";
+  let readyObserved = false;
+  let nextRequestId = 0;
+  const pending = /* @__PURE__ */ new Map();
+  const { promise: settled, resolve: resolveSettled } = Promise.withResolvers();
+  const settle = (settlement) => {
+    if (phase === "settled") return;
+    phase = "settled";
+    for (const call2 of pending.values()) {
+      call2.reject(new Error(`control port settled (${settlement.outcome}) before the reply`));
+    }
+    pending.clear();
+    endpoint.close();
+    resolveSettled(settlement);
+  };
+  const breach = (detail) => {
+    if (phase === "settled") return;
+    endpoint.post({ kind: "lifecycle", phase: "shutdown", reason: "protocol-error", detail });
+    settle({ outcome: "protocol-breach", detail });
+  };
+  endpoint.post({
+    kind: "lifecycle",
+    phase: "hello",
+    protocolVersion: COORDINATOR_PROTOCOL_VERSION
+  });
+  const call = (method, args) => {
+    if (phase === "settled") {
+      return Promise.reject(new Error(`control port settled before ${method} was posted`));
+    }
+    nextRequestId += 1;
+    const requestId = `c-${nextRequestId}`;
+    const outcome = new Promise((resolve, reject2) => {
+      pending.set(requestId, { resolve, reject: reject2 });
+    });
+    endpoint.post({ kind: "request", requestId, method, args });
+    return outcome;
+  };
+  const commands = new Proxy({}, {
+    get(_target, property) {
+      if (typeof property !== "string") return void 0;
+      return (args) => call(property, args);
+    }
+  });
+  const settleReply = (requestId, outcome) => {
+    const waiting = pending.get(requestId);
+    if (waiting == null) return;
+    pending.delete(requestId);
+    if (outcome.status === "ok") {
+      waiting.resolve(outcome.value);
+      return;
+    }
+    waiting.reject(new ControlPortCallError(outcome.failure.code, outcome.failure.message));
+  };
+  const handleFrame = (frame) => {
+    if (frame.kind === "lifecycle" && frame.phase === "shutdown") {
+      settle(
+        frame.reason === "requested" ? { outcome: "shutdown-requested" } : { outcome: "protocol-breach", detail: frame.detail ?? "peer reported a breach" }
+      );
+      return;
+    }
+    if (frame.kind === "lifecycle" && frame.phase === "ready") {
+      if (readyObserved) {
+        breach("ready repeated on a live control session");
+        return;
+      }
+      if (frame.protocolVersion !== COORDINATOR_PROTOCOL_VERSION) {
+        breach(
+          `ready.protocolVersion ${frame.protocolVersion} is not the supported ${COORDINATOR_PROTOCOL_VERSION}`
+        );
+        return;
+      }
+      readyObserved = true;
+      return;
+    }
+    if (frame.kind === "reply") {
+      settleReply(frame.requestId, frame.outcome);
+      return;
+    }
+    breach(`main posted a client-direction ${frame.kind} frame`);
+  };
+  return {
+    commands,
+    postEvent(family, payload) {
+      if (phase === "settled") return;
+      endpoint.post({ kind: "event", family, payload });
+    },
+    handleMessage(value) {
+      if (phase === "settled") return;
+      const intake = parseCoordinatorFrame(value);
+      if (!intake.accepted) {
+        breach(intake.rejection.detail);
+        return;
+      }
+      handleFrame(intake.frame);
+    },
+    handlePortClosed() {
+      settle({ outcome: "port-closed" });
+    },
+    shutdown() {
+      if (phase === "settled") return;
+      endpoint.post({ kind: "lifecycle", phase: "shutdown", reason: "requested", detail: null });
+      settle({ outcome: "shutdown-requested" });
+    },
+    settled
+  };
+}
+
+// src/node-agent-coordinator/gateway/gateway-client.ts
+var import_node_crypto = require("node:crypto");
+
+// src/shared/gateway-reachability.ts
+var GATEWAY_NO_STORAGE_MESSAGE_MARKER = "sand box access blocked by privacy mode (no_storage)";
+var GATEWAY_ACCESS_DENIED_MESSAGE_MARKER = "sand box access refused by backend access gate (access_denied)";
+var GATEWAY_BOX_BLOCKED_PREFIX = "sand box blocked by kill switch: ";
+var UNIT_SEPARATOR_NEVER_IN_COPY = "";
+function encodeSandBoxBlockedMessage(info) {
+  const fields = [info.reason, info.title, info.detail].join(UNIT_SEPARATOR_NEVER_IN_COPY);
+  return `${GATEWAY_BOX_BLOCKED_PREFIX}${fields}`;
+}
+function hasSandBoxBlockedMarker(message) {
+  return message.includes(GATEWAY_BOX_BLOCKED_PREFIX);
+}
+var SAND_CLIENT_PAUSE_REASON = "SAND_CLIENT_PAUSE";
+var SAND_CLIENT_PAUSE_BLOCKED_MESSAGE = encodeSandBoxBlockedMessage({
+  reason: SAND_CLIENT_PAUSE_REASON,
+  title: "",
+  detail: ""
+});
+function findSandBoxBlockedMessage(error) {
+  const seen = /* @__PURE__ */ new Set();
+  let current = error;
+  while (current != null && typeof current === "object" && !seen.has(current)) {
+    seen.add(current);
+    const node = current;
+    if (typeof node.message === "string") {
+      const start = node.message.indexOf(GATEWAY_BOX_BLOCKED_PREFIX);
+      if (start !== -1) return node.message.slice(start);
+    }
+    current = node.cause;
+  }
+  return null;
+}
+
+// src/shared/gateway-wire.ts
+var GATEWAY_API_PREFIX = "/api";
+var GATEWAY_EVENTS_PATH = "/events";
+var GATEWAY_HEALTH_PATH = "/health";
+var GATEWAY_AUTH_SCHEME = "Bearer";
+var GATEWAY_SLIM_AVATARS_HEADER = "x-sand-slim-avatars";
+var GATEWAY_MINT_DEDUPE_HEADER = "x-sand-mint-dedupe";
+var GATEWAY_TRACEPARENT_HEADER = "traceparent";
+
+// src/shared/observability/send-trace.ts
+var HEX_TRACE_ID = /^[0-9a-f]{32}$/;
+var HEX_SPAN_ID = /^[0-9a-f]{16}$/;
+var HEX_FLAGS = /^[0-9a-f]{2}$/;
+var ZERO_TRACE_ID = "0".repeat(32);
+var ZERO_SPAN_ID = "0".repeat(16);
+function randomHex(byteLength) {
+  const bytes = new Uint8Array(byteLength);
+  globalThis.crypto.getRandomValues(bytes);
+  let out = "";
+  for (const byte of bytes) {
+    out += byte.toString(16).padStart(2, "0");
+  }
+  return out;
+}
+function deriveChildTraceparent(parent) {
+  const parsed = parseTraceparent(parent);
+  if (parsed === void 0) return void 0;
+  try {
+    const spanId = randomHex(8);
+    const flags = (parsed.traceFlags & 1) === 1 ? "01" : "00";
+    return { traceparent: `00-${parsed.traceId}-${spanId}-${flags}`, spanId };
+  } catch {
+    return void 0;
+  }
+}
+function parseTraceparent(traceparent) {
+  if (typeof traceparent !== "string") return void 0;
+  const parts = traceparent.trim().split("-");
+  if (parts.length !== 4) return void 0;
+  const [version = "", traceId = "", spanId = "", flags = ""] = parts;
+  if (version !== "00") return void 0;
+  if (!HEX_TRACE_ID.test(traceId) || traceId === ZERO_TRACE_ID) return void 0;
+  if (!HEX_SPAN_ID.test(spanId) || spanId === ZERO_SPAN_ID) return void 0;
+  if (!HEX_FLAGS.test(flags)) return void 0;
+  const traceFlags = Number.parseInt(flags, 16);
+  if (Number.isNaN(traceFlags)) return void 0;
+  return { traceId, spanId, traceFlags };
+}
+

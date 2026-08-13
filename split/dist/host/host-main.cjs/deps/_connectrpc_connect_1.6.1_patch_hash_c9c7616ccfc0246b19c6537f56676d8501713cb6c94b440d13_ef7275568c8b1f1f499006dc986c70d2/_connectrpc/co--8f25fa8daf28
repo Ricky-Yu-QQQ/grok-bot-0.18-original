@@ -1,0 +1,231 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect@1.6.1_patch_hash=c9c7616ccfc0246b19c6537f56676d8501713cb6c94b440d13_ef7275568c8b1f1f499006dc986c70d2/node_modules/@connectrpc/connect/dist/esm/protocol-connect/transport.js
+function createTransport(opt) {
+  return {
+    async unary(service, method, signal, timeoutMs, header, message, contextValues) {
+      const serialization = createMethodSerializationLookup(method, opt.binaryOptions, opt.jsonOptions, opt);
+      timeoutMs = timeoutMs === void 0 ? opt.defaultTimeoutMs : timeoutMs <= 0 ? void 0 : timeoutMs;
+      return await runUnaryCall({
+        interceptors: opt.interceptors,
+        signal,
+        timeoutMs,
+        req: {
+          stream: false,
+          service,
+          method,
+          url: createMethodUrl(opt.baseUrl, service, method),
+          init: {},
+          header: requestHeaderWithCompression(method.kind, opt.useBinaryFormat, timeoutMs, header, opt.acceptCompression, opt.sendCompression, true),
+          contextValues: contextValues !== null && contextValues !== void 0 ? contextValues : createContextValues(),
+          message
+        },
+        next: async (req) => {
+          var _a21;
+          let requestBody = serialization.getI(opt.useBinaryFormat).serialize(req.message);
+          if (opt.sendCompression && requestBody.byteLength > opt.compressMinBytes) {
+            requestBody = await opt.sendCompression.compress(requestBody);
+            req.header.set(headerUnaryEncoding, opt.sendCompression.name);
+          } else {
+            req.header.delete(headerUnaryEncoding);
+          }
+          const useGet = opt.useHttpGet === true && method.idempotency === MethodIdempotency.NoSideEffects;
+          let body;
+          if (useGet) {
+            req = transformConnectPostToGetRequest(req, requestBody, opt.useBinaryFormat);
+          } else {
+            body = createAsyncIterable([requestBody]);
+            if (requestBody.length === 0) {
+              req.header.set("Content-Length", "0");
+            }
+          }
+          const universalResponse = await opt.httpClient({
+            url: req.url,
+            method: (_a21 = req.init.method) !== null && _a21 !== void 0 ? _a21 : "POST",
+            header: req.header,
+            signal: req.signal,
+            body
+          });
+          const { compression, isUnaryError, unaryError } = validateResponseWithCompression(method.kind, opt.acceptCompression, opt.useBinaryFormat, universalResponse.status, universalResponse.header);
+          const [header2, trailer] = trailerDemux(universalResponse.header);
+          let responseBody = await pipeTo(universalResponse.body, sinkAllBytes(opt.readMaxBytes, universalResponse.header.get(headerUnaryContentLength)), { propagateDownStreamError: false });
+          if (compression) {
+            responseBody = await compression.decompress(responseBody, opt.readMaxBytes);
+          }
+          if (isUnaryError) {
+            throw errorFromJsonBytes(responseBody, appendHeaders(header2, trailer), unaryError);
+          }
+          return {
+            stream: false,
+            service,
+            method,
+            header: header2,
+            message: serialization.getO(opt.useBinaryFormat).parse(responseBody),
+            trailer
+          };
+        }
+      });
+    },
+    async stream(service, method, signal, timeoutMs, header, input, contextValues) {
+      const serialization = createMethodSerializationLookup(method, opt.binaryOptions, opt.jsonOptions, opt);
+      const endStreamSerialization = createEndStreamSerialization(opt.jsonOptions);
+      timeoutMs = timeoutMs === void 0 ? opt.defaultTimeoutMs : timeoutMs <= 0 ? void 0 : timeoutMs;
+      return runStreamingCall({
+        interceptors: opt.interceptors,
+        signal,
+        timeoutMs,
+        req: {
+          stream: true,
+          service,
+          method,
+          url: createMethodUrl(opt.baseUrl, service, method),
+          init: {
+            method: "POST",
+            redirect: "error",
+            mode: "cors"
+          },
+          header: requestHeaderWithCompression(method.kind, opt.useBinaryFormat, timeoutMs, header, opt.acceptCompression, opt.sendCompression, true),
+          contextValues: contextValues !== null && contextValues !== void 0 ? contextValues : createContextValues(),
+          message: input
+        },
+        next: async (req) => {
+          const uRes = await opt.httpClient({
+            url: req.url,
+            method: "POST",
+            header: req.header,
+            signal: req.signal,
+            body: pipe(req.message, transformSerializeEnvelope(serialization.getI(opt.useBinaryFormat)), transformCompressEnvelope(opt.sendCompression, opt.compressMinBytes), transformJoinEnvelopes(), { propagateDownStreamError: true })
+          });
+          const { compression } = validateResponseWithCompression(method.kind, opt.acceptCompression, opt.useBinaryFormat, uRes.status, uRes.header);
+          const res = Object.assign(Object.assign({}, req), { header: uRes.header, trailer: new Headers(), message: pipe(uRes.body, transformSplitEnvelope(opt.readMaxBytes), transformDecompressEnvelope(compression !== null && compression !== void 0 ? compression : null, opt.readMaxBytes), transformParseEnvelope(serialization.getO(opt.useBinaryFormat), endStreamFlag, endStreamSerialization), function(iterable) {
+            return __asyncGenerator3(this, arguments, function* () {
+              var _a21, e_1, _b2, _c2;
+              let endStreamReceived = false;
+              try {
+                for (var _d = true, iterable_1 = __asyncValues3(iterable), iterable_1_1; iterable_1_1 = yield __await3(iterable_1.next()), _a21 = iterable_1_1.done, !_a21; _d = true) {
+                  _c2 = iterable_1_1.value;
+                  _d = false;
+                  const chunk = _c2;
+                  if (chunk.end) {
+                    if (endStreamReceived) {
+                      throw new ConnectError("protocol error: received extra EndStreamResponse", Code.InvalidArgument);
+                    }
+                    endStreamReceived = true;
+                    if (chunk.value.error) {
+                      const error4 = chunk.value.error;
+                      uRes.header.forEach((value, key) => {
+                        error4.metadata.append(key, value);
+                      });
+                      throw error4;
+                    }
+                    chunk.value.metadata.forEach((value, key) => res.trailer.set(key, value));
+                    continue;
+                  }
+                  if (endStreamReceived) {
+                    throw new ConnectError("protocol error: received extra message after EndStreamResponse", Code.InvalidArgument);
+                  }
+                  yield yield __await3(chunk.value);
+                }
+              } catch (e_1_1) {
+                e_1 = { error: e_1_1 };
+              } finally {
+                try {
+                  if (!_d && !_a21 && (_b2 = iterable_1.return)) yield __await3(_b2.call(iterable_1));
+                } finally {
+                  if (e_1) throw e_1.error;
+                }
+              }
+              if (!endStreamReceived) {
+                throw new ConnectError("protocol error: missing EndStreamResponse", Code.InvalidArgument);
+              }
+            });
+          }, { propagateDownStreamError: true }) });
+          return res;
+        }
+      });
+    }
+  };
+}
+var __asyncValues3, __await3, __asyncGenerator3;
+var init_transport = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect@1.6.1_patch_hash=c9c7616ccfc0246b19c6537f56676d8501713cb6c94b440d13_ef7275568c8b1f1f499006dc986c70d2/node_modules/@connectrpc/connect/dist/esm/protocol-connect/transport.js"() {
+    init_esm();
+    init_request_header();
+    init_headers();
+    init_validate_response();
+    init_trailer_mux();
+    init_error_json();
+    init_end_stream();
+    init_get_request();
+    init_code();
+    init_connect_error();
+    init_http_headers();
+    init_async_iterable();
+    init_create_method_url();
+    init_run_call();
+    init_serialization();
+    init_context_values();
+    __asyncValues3 = function(o) {
+      if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
+      var m2 = o[Symbol.asyncIterator], i;
+      return m2 ? m2.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function() {
+        return this;
+      }, i);
+      function verb(n) {
+        i[n] = o[n] && function(v2) {
+          return new Promise(function(resolve30, reject2) {
+            v2 = o[n](v2), settle(resolve30, reject2, v2.done, v2.value);
+          });
+        };
+      }
+      function settle(resolve30, reject2, d, v2) {
+        Promise.resolve(v2).then(function(v3) {
+          resolve30({ value: v3, done: d });
+        }, reject2);
+      }
+    };
+    __await3 = function(v2) {
+      return this instanceof __await3 ? (this.v = v2, this) : new __await3(v2);
+    };
+    __asyncGenerator3 = function(thisArg, _arguments, generator) {
+      if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
+      var g2 = generator.apply(thisArg, _arguments || []), i, q2 = [];
+      return i = {}, verb("next"), verb("throw"), verb("return", awaitReturn), i[Symbol.asyncIterator] = function() {
+        return this;
+      }, i;
+      function awaitReturn(f2) {
+        return function(v2) {
+          return Promise.resolve(v2).then(f2, reject2);
+        };
+      }
+      function verb(n, f2) {
+        if (g2[n]) {
+          i[n] = function(v2) {
+            return new Promise(function(a, b2) {
+              q2.push([n, v2, a, b2]) > 1 || resume(n, v2);
+            });
+          };
+          if (f2) i[n] = f2(i[n]);
+        }
+      }
+      function resume(n, v2) {
+        try {
+          step(g2[n](v2));
+        } catch (e) {
+          settle(q2[0][3], e);
+        }
+      }
+      function step(r) {
+        r.value instanceof __await3 ? Promise.resolve(r.value.v).then(fulfill, reject2) : settle(q2[0][2], r);
+      }
+      function fulfill(value) {
+        resume("next", value);
+      }
+      function reject2(value) {
+        resume("throw", value);
+      }
+      function settle(f2, v2) {
+        if (f2(v2), q2.shift(), q2.length) resume(q2[0][0], q2[0][1]);
+      }
+    };
+  }
+});
+

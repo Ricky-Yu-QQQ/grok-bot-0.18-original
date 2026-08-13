@@ -1,0 +1,758 @@
+
+const __mod=require('node:module');const __p=require('node:path');const __depsDir=__p.join(__dirname,'..','deps');process.env.NODE_PATH=__depsDir+(process.env.NODE_PATH?__p.delimiter+process.env.NODE_PATH:'');__mod.Module._initPaths();const __import_meta_url=require('node:url').pathToFileURL(__filename).href;
+"use strict";
+
+// src/host/agent-isolation/agent-store-worker.ts
+var import_node_worker_threads = require("node:worker_threads");
+
+// src/shared/invariant.ts
+var SandInvariantViolation = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "SandInvariantViolation";
+  }
+};
+var installedReporter = null;
+var STRIPPED_MESSAGE = "Invariant violation (message stripped in packaged builds; the stack identifies the site)";
+function messagesStripped() {
+  return true;
+}
+var FRAME_LINE = /^at /;
+var OWN_FRAME = /^at (?:new SandInvariantViolation\b|invariant\b|installInvariantReporter\b)/;
+function topApplicationFrame(violation) {
+  const stack = violation.stack;
+  if (stack == null || !stack.startsWith(headerOf(violation))) return null;
+  for (const raw of stack.slice(headerOf(violation).length).split("\n")) {
+    const frame = raw.trim();
+    if (!FRAME_LINE.test(frame) || OWN_FRAME.test(frame)) continue;
+    return frame;
+  }
+  return null;
+}
+function headerOf(violation) {
+  return violation.message === "" ? violation.name : `${violation.name}: ${violation.message}`;
+}
+function invariant(condition, message) {
+  if (condition) return;
+  let violationMessage;
+  if (messagesStripped()) {
+    violationMessage = STRIPPED_MESSAGE;
+  } else if (typeof message === "function") {
+    violationMessage = message();
+  } else {
+    violationMessage = message;
+  }
+  const violation = new SandInvariantViolation(violationMessage);
+  installedReporter?.({ name: violation.name, frame: topApplicationFrame(violation) });
+  throw violation;
+}
+
+// src/host/agent-isolation/conversation-blob-db.ts
+var import_node_fs2 = require("node:fs");
+var import_node_path = require("node:path");
+var import_node_sqlite3 = require("node:sqlite");
+
+// src/host/storage/sqlite-busy.ts
+var SQLITE_IOERR = 10;
+function isSqliteIoError(error) {
+  if (!(error instanceof Error)) return false;
+  const errcode = error.errcode;
+  if (typeof errcode === "number" && (errcode & 255) === SQLITE_IOERR) {
+    return true;
+  }
+  const message = error.message.toLowerCase();
+  return message.includes("disk i/o error") || message.includes("short read");
+}
+var SQLITE_CANTOPEN = 14;
+function isSqliteCantOpenError(error) {
+  if (!(error instanceof Error)) return false;
+  const errcode = error.errcode;
+  if (typeof errcode === "number" && (errcode & 255) === SQLITE_CANTOPEN) {
+    return true;
+  }
+  return error.message.toLowerCase().includes("unable to open database");
+}
+var SQLITE_CORRUPT = 11;
+var SQLITE_NOTADB = 26;
+function isSqliteCorruptError(error) {
+  if (!(error instanceof Error)) return false;
+  const errcode = error.errcode;
+  if (typeof errcode === "number") {
+    const primary = errcode & 255;
+    if (primary === SQLITE_CORRUPT || primary === SQLITE_NOTADB) return true;
+  }
+  const message = error.message.toLowerCase();
+  return message.includes("malformed") || message.includes("is not a database") || message.includes("database disk image");
+}
+
+// src/host/storage/sqlite-recovery.ts
+var import_node_fs = require("node:fs");
+var import_node_sqlite2 = require("node:sqlite");
+
+// src/host/storage/store-db.ts
+var import_node_sqlite = require("node:sqlite");
+var SQLITE_DB_SIDECAR_SUFFIXES = ["-wal", "-shm", "-journal"];
+
+// src/host/storage/sqlite-recovery.ts
+function removeSqliteSidecars(dbPath) {
+  for (const suffix of SQLITE_DB_SIDECAR_SUFFIXES) {
+    try {
+      (0, import_node_fs.rmSync)(`${dbPath}${suffix}`, { force: true, recursive: true });
+    } catch {
+    }
+  }
+}
+function removePathWithRetries(options) {
+  const attempts = Math.max(1, options.attempts ?? 1);
+  let removeError;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      (0, import_node_fs.rmSync)(options.path, {
+        force: true,
+        recursive: options.recursive === true
+      });
+      removeError = void 0;
+      break;
+    } catch (error) {
+      removeError = error;
+      if (attempt < attempts - 1) {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, options.retryDelayMs ?? 50);
+      }
+    }
+  }
+  if (removeError != null) throw removeError;
+}
+function removeSqliteDb(options) {
+  removePathWithRetries({
+    path: options.dbPath,
+    attempts: options.attempts,
+    retryDelayMs: options.retryDelayMs
+  });
+  for (const suffix of SQLITE_DB_SIDECAR_SUFFIXES) {
+    removePathWithRetries({
+      path: `${options.dbPath}${suffix}`,
+      attempts: options.attempts,
+      retryDelayMs: options.retryDelayMs,
+      recursive: true
+    });
+  }
+}
+function quarantineCorruptSqliteDb(options) {
+  const { dbPath } = options;
+  const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+  const quarantinePath = options.quarantinePath ?? `${dbPath}.corrupt-${stamp}`;
+  try {
+    (0, import_node_fs.rmSync)(quarantinePath, { force: true });
+    removeSqliteSidecars(quarantinePath);
+  } catch {
+  }
+  try {
+    (0, import_node_fs.renameSync)(dbPath, quarantinePath);
+  } catch (error) {
+    const renameErrorCode = error.code ?? "error";
+    let copied = false;
+    try {
+      (0, import_node_fs.copyFileSync)(dbPath, quarantinePath);
+      copied = true;
+      for (const suffix of SQLITE_DB_SIDECAR_SUFFIXES) {
+        const sidecar = `${dbPath}${suffix}`;
+        if ((0, import_node_fs.existsSync)(sidecar)) {
+          try {
+            (0, import_node_fs.copyFileSync)(sidecar, `${quarantinePath}${suffix}`);
+          } catch {
+          }
+        }
+      }
+    } catch {
+      if (options.preserveSourceOnCopyFailure === true) {
+        return {
+          quarantinePath: dbPath,
+          copied: false,
+          renameErrorCode
+        };
+      }
+      copied = false;
+    }
+    removeSqliteDb({
+      dbPath,
+      attempts: options.removeAttempts,
+      retryDelayMs: options.removeRetryDelayMs
+    });
+    return {
+      quarantinePath: copied ? quarantinePath : null,
+      copied,
+      renameErrorCode
+    };
+  }
+  for (const suffix of SQLITE_DB_SIDECAR_SUFFIXES) {
+    try {
+      const sidecar = `${dbPath}${suffix}`;
+      if ((0, import_node_fs.existsSync)(sidecar)) {
+        (0, import_node_fs.renameSync)(sidecar, `${quarantinePath}${suffix}`);
+      }
+    } catch {
+      (0, import_node_fs.rmSync)(`${dbPath}${suffix}`, { force: true });
+    }
+  }
+  return { quarantinePath, copied: false, renameErrorCode: null };
+}
+function openSqliteForSalvage(options) {
+  const { dbPath } = options;
+  if (!(0, import_node_fs.existsSync)(dbPath)) return void 0;
+  const open = () => {
+    const db = new import_node_sqlite2.DatabaseSync(dbPath);
+    try {
+      if (options.busyTimeoutMs != null) {
+        db.exec(`PRAGMA busy_timeout = ${options.busyTimeoutMs}`);
+      }
+      db.prepare("PRAGMA schema_version").get();
+      return db;
+    } catch (error) {
+      try {
+        db.close();
+      } catch {
+      }
+      throw error;
+    }
+  };
+  try {
+    return open();
+  } catch (error) {
+    if (!isSqliteIoError(error) && !isSqliteCantOpenError(error) && !isSqliteCorruptError(error)) {
+      return void 0;
+    }
+    removeSqliteSidecars(dbPath);
+    try {
+      return open();
+    } catch (retryError) {
+      if (isSqliteCorruptError(retryError)) {
+        try {
+          return new import_node_sqlite2.DatabaseSync(dbPath);
+        } catch {
+          return void 0;
+        }
+      }
+      return void 0;
+    }
+  }
+}
+function copySalvageableSqliteRows(source, selectSql, insert, toParams) {
+  let iterator;
+  try {
+    iterator = source.prepare(selectSql).iterate();
+  } catch {
+    return 0;
+  }
+  let copied = 0;
+  try {
+    for (; ; ) {
+      let next;
+      try {
+        next = iterator.next();
+      } catch {
+        break;
+      }
+      if (next.done) break;
+      try {
+        insert.run(...toParams(next.value));
+        copied += 1;
+      } catch {
+      }
+    }
+  } finally {
+    try {
+      iterator.return?.(void 0);
+    } catch {
+    }
+  }
+  return copied;
+}
+
+// src/host/agent-isolation/conversation-blob-db.ts
+var CONVERSATION_BLOB_SCHEMA = `
+CREATE TABLE IF NOT EXISTS blobs (
+  id TEXT PRIMARY KEY,
+  data BLOB NOT NULL
+) STRICT;
+`;
+var CONVERSATION_BLOB_MIGRATION_UNSTARTED = 0;
+var CONVERSATION_BLOB_ADOPTION_COMPLETE = 1;
+var CONVERSATION_BLOB_RECOVERY_REBUILT = 2;
+function readConversationBlobMigrationState(db) {
+  let version;
+  try {
+    version = db.prepare("PRAGMA user_version").get()?.user_version;
+  } catch {
+    return "unknown";
+  }
+  switch (version ?? CONVERSATION_BLOB_MIGRATION_UNSTARTED) {
+    case CONVERSATION_BLOB_MIGRATION_UNSTARTED:
+      return "unstarted";
+    case CONVERSATION_BLOB_ADOPTION_COMPLETE:
+      return "adoption-complete";
+    case CONVERSATION_BLOB_RECOVERY_REBUILT:
+      return "recovery-rebuilt";
+    default:
+      return "unknown";
+  }
+}
+var ConversationBlobRecoveryError = class extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+    this.name = "ConversationBlobRecoveryError";
+  }
+  code;
+};
+function openConfiguredConversationBlobDb(dbPath, busyTimeoutMs) {
+  const db = new import_node_sqlite3.DatabaseSync(dbPath);
+  try {
+    db.exec(`PRAGMA busy_timeout = ${busyTimeoutMs}`);
+    try {
+      db.exec("PRAGMA journal_mode = WAL");
+      db.exec("PRAGMA synchronous = NORMAL");
+    } catch {
+    }
+    db.exec(CONVERSATION_BLOB_SCHEMA);
+    return db;
+  } catch (error) {
+    try {
+      db.close();
+    } catch {
+    }
+    throw error;
+  }
+}
+function runQuickCheck(db) {
+  const row = db.prepare("PRAGMA quick_check").get();
+  return row?.quick_check === "ok" ? "healthy" : "corrupt";
+}
+function getHealth(db) {
+  try {
+    return runQuickCheck(db);
+  } catch (error) {
+    return isSqliteCorruptError(error) ? "corrupt" : "unavailable";
+  }
+}
+function getHealthOnDisk(options) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let db;
+    try {
+      db = new import_node_sqlite3.DatabaseSync(options.dbPath, { readOnly: true });
+      db.exec(`PRAGMA busy_timeout = ${options.busyTimeoutMs}`);
+      return runQuickCheck(db);
+    } catch (error) {
+      if (attempt === 0 && (isSqliteIoError(error) || isSqliteCantOpenError(error))) {
+        try {
+          db?.close();
+        } catch {
+        }
+        db = void 0;
+        removeSqliteSidecars(options.dbPath);
+        continue;
+      }
+      return isSqliteCorruptError(error) ? "corrupt" : "unavailable";
+    } finally {
+      try {
+        db?.close();
+      } catch {
+      }
+    }
+  }
+  return "unavailable";
+}
+function recoverConversationBlobDb(options) {
+  const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+  const intendedQuarantinePath = `${options.dbPath}.corrupt-${stamp}`;
+  const intentPath = `${intendedQuarantinePath}.intent`;
+  (0, import_node_fs2.writeFileSync)(intentPath, "");
+  const quarantine = quarantineCorruptSqliteDb({
+    dbPath: options.dbPath,
+    quarantinePath: intendedQuarantinePath,
+    preserveSourceOnCopyFailure: true,
+    removeAttempts: Math.ceil(options.busyTimeoutMs / 50),
+    removeRetryDelayMs: 50
+  });
+  const pendingPath = `${quarantine.quarantinePath ?? intendedQuarantinePath}.pending`;
+  (0, import_node_fs2.renameSync)(intentPath, pendingPath);
+  if (quarantine.renameErrorCode != null) {
+    options.log?.(
+      quarantine.quarantinePath == null ? `[agent-store-worker] could not quarantine conversation-blobs.db for agent=${options.agentId} (rename ${quarantine.renameErrorCode}); resetting without a preserved copy` : quarantine.copied ? `[agent-store-worker] quarantined conversation-blobs.db by copy for agent=${options.agentId} (rename ${quarantine.renameErrorCode})` : `[agent-store-worker] could not copy quarantine for conversation-blobs.db for agent=${options.agentId} (rename ${quarantine.renameErrorCode}); recovering from the source in place`
+    );
+  }
+  return finishConversationBlobRecovery({
+    options,
+    quarantinePath: quarantine.quarantinePath,
+    pendingPath
+  });
+}
+function openConversationBlobRecoveryTarget(options, dbPath) {
+  const open = () => openConfiguredConversationBlobDb(dbPath, options.busyTimeoutMs);
+  const remove = () => removeSqliteDb({
+    dbPath,
+    attempts: Math.ceil(options.busyTimeoutMs / 50),
+    retryDelayMs: 50
+  });
+  let retriedWithoutSidecars = false;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    let db;
+    try {
+      db = open();
+    } catch (error) {
+      if ((isSqliteIoError(error) || isSqliteCantOpenError(error)) && !retriedWithoutSidecars) {
+        retriedWithoutSidecars = true;
+        removeSqliteSidecars(dbPath);
+        continue;
+      }
+      if (!isSqliteIoError(error) && !isSqliteCorruptError(error) && !isSqliteCantOpenError(error)) {
+        throw error;
+      }
+      remove();
+      continue;
+    }
+    const health = getHealth(db);
+    if (health === "healthy") return db;
+    try {
+      db.close();
+    } catch {
+    }
+    if (health === "unavailable") {
+      throw new ConversationBlobRecoveryError(
+        "SAND_BLOB_RECOVERY_TARGET_UNHEALTHY",
+        "conversation blob recovery target is temporarily unavailable"
+      );
+    }
+    remove();
+  }
+  throw new ConversationBlobRecoveryError(
+    "SAND_BLOB_RECOVERY_TARGET_UNHEALTHY",
+    "failed to create a healthy conversation blob database"
+  );
+}
+function installCompletedConversationBlobReplacement(options) {
+  const health = getHealthOnDisk({
+    dbPath: options.replacementPath,
+    busyTimeoutMs: options.busyTimeoutMs
+  });
+  if (health === "unavailable") {
+    throw new ConversationBlobRecoveryError(
+      "SAND_BLOB_RECOVERY_SOURCE_UNAVAILABLE",
+      "completed conversation blob replacement is temporarily unavailable"
+    );
+  }
+  if (health === "corrupt") return void 0;
+  let replacement;
+  try {
+    replacement = openConfiguredConversationBlobDb(options.replacementPath, options.busyTimeoutMs);
+    const configuredHealth = getHealth(replacement);
+    if (configuredHealth === "corrupt") return void 0;
+    if (configuredHealth === "unavailable") {
+      throw new ConversationBlobRecoveryError(
+        "SAND_BLOB_RECOVERY_SOURCE_UNAVAILABLE",
+        "completed conversation blob replacement became unavailable"
+      );
+    }
+    const replacementState = readConversationBlobMigrationState(replacement);
+    if (replacementState !== "recovery-rebuilt" && replacementState !== "adoption-complete") {
+      return void 0;
+    }
+    replacement.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+    replacement.exec("PRAGMA journal_mode = DELETE");
+  } catch (error) {
+    if (isSqliteCorruptError(error)) return void 0;
+    throw error;
+  } finally {
+    try {
+      replacement?.close();
+    } catch {
+    }
+  }
+  removeSqliteSidecars(options.replacementPath);
+  removeSqliteDb({ dbPath: options.dbPath });
+  (0, import_node_fs2.renameSync)(options.replacementPath, options.dbPath);
+  const installed = openConfiguredConversationBlobDb(options.dbPath, options.busyTimeoutMs);
+  if (getHealth(installed) !== "healthy") {
+    installed.close();
+    throw new ConversationBlobRecoveryError(
+      "SAND_BLOB_RECOVERY_INSTALL_UNHEALTHY",
+      "installed completed conversation blob replacement is unhealthy"
+    );
+  }
+  if (options.pendingPath != null) {
+    (0, import_node_fs2.rmSync)(options.pendingPath, { force: true });
+  }
+  return installed;
+}
+function finishConversationBlobRecovery(args) {
+  const { options } = args;
+  let pendingPath = args.pendingPath;
+  let quarantinePath = args.quarantinePath;
+  let replacementPath = `${quarantinePath ?? options.dbPath}.replacement`;
+  if (!(0, import_node_fs2.existsSync)(options.dbPath) && (0, import_node_fs2.existsSync)(replacementPath)) {
+    const installed = installCompletedConversationBlobReplacement({
+      dbPath: options.dbPath,
+      replacementPath,
+      pendingPath,
+      busyTimeoutMs: options.busyTimeoutMs
+    });
+    if (installed != null) return installed;
+    const hasSeparateQuarantine = quarantinePath != null && quarantinePath !== options.dbPath && (0, import_node_fs2.existsSync)(quarantinePath);
+    if (!hasSeparateQuarantine) {
+      quarantinePath = replacementPath;
+      replacementPath = `${replacementPath}.replacement`;
+    }
+  }
+  if ((0, import_node_fs2.existsSync)(options.dbPath)) {
+    let existing;
+    const sourceHealth = getHealthOnDisk({
+      dbPath: options.dbPath,
+      busyTimeoutMs: options.busyTimeoutMs
+    });
+    if (sourceHealth === "unavailable") {
+      throw new ConversationBlobRecoveryError(
+        "SAND_BLOB_RECOVERY_SOURCE_UNAVAILABLE",
+        "conversation blob recovery source is temporarily unavailable"
+      );
+    }
+    if (sourceHealth === "healthy") {
+      try {
+        existing = openConfiguredConversationBlobDb(options.dbPath, options.busyTimeoutMs);
+      } catch (error) {
+        if (!isSqliteCorruptError(error)) {
+          throw new ConversationBlobRecoveryError(
+            "SAND_BLOB_RECOVERY_SOURCE_UNAVAILABLE",
+            "healthy conversation blob recovery source could not be configured"
+          );
+        }
+      }
+      const configuredHealth = existing == null ? "corrupt" : getHealth(existing);
+      if (configuredHealth === "healthy" && existing != null) {
+        if (quarantinePath != null) {
+          removeSqliteDb({
+            dbPath: `${quarantinePath}.replacement`
+          });
+        }
+        if (pendingPath != null) (0, import_node_fs2.rmSync)(pendingPath, { force: true });
+        return existing;
+      }
+      if (configuredHealth === "unavailable") {
+        try {
+          existing?.close();
+        } catch {
+        }
+        throw new ConversationBlobRecoveryError(
+          "SAND_BLOB_RECOVERY_SOURCE_UNAVAILABLE",
+          "conversation blob recovery source became temporarily unavailable"
+        );
+      }
+    }
+    try {
+      existing?.close();
+    } catch {
+    }
+    if (quarantinePath === options.dbPath) {
+    } else if (quarantinePath != null && !(0, import_node_fs2.existsSync)(quarantinePath)) {
+      const quarantine = quarantineCorruptSqliteDb({
+        dbPath: options.dbPath,
+        quarantinePath,
+        preserveSourceOnCopyFailure: true,
+        removeAttempts: Math.ceil(options.busyTimeoutMs / 50),
+        removeRetryDelayMs: 50
+      });
+      quarantinePath = quarantine.quarantinePath;
+      const resumedPendingPath = quarantinePath == null ? null : `${quarantinePath}.pending`;
+      if (pendingPath != null && resumedPendingPath != null && pendingPath !== resumedPendingPath) {
+        (0, import_node_fs2.renameSync)(pendingPath, resumedPendingPath);
+        pendingPath = resumedPendingPath;
+      }
+      replacementPath = `${quarantinePath ?? options.dbPath}.replacement`;
+    } else {
+      removeSqliteDb({
+        dbPath: options.dbPath,
+        attempts: Math.ceil(options.busyTimeoutMs / 50),
+        retryDelayMs: 50
+      });
+    }
+  }
+  removeSqliteDb({ dbPath: replacementPath });
+  const freshDb = openConversationBlobRecoveryTarget(options, replacementPath);
+  let salvagedBlobs = 0;
+  try {
+    if (quarantinePath != null) {
+      const source = openSqliteForSalvage({
+        dbPath: quarantinePath,
+        busyTimeoutMs: options.busyTimeoutMs
+      });
+      if (source == null && (0, import_node_fs2.existsSync)(quarantinePath)) {
+        throw new ConversationBlobRecoveryError(
+          "SAND_BLOB_RECOVERY_QUARANTINE_UNREADABLE",
+          "quarantined conversation blob database is unreadable"
+        );
+      }
+      if (source != null) {
+        try {
+          salvagedBlobs = copySalvageableSqliteRows(
+            source,
+            "SELECT id, data FROM blobs",
+            freshDb.prepare("INSERT OR IGNORE INTO blobs (id, data) VALUES (?, ?)"),
+            (row) => [row.id, row.data]
+          );
+        } finally {
+          try {
+            source.close();
+          } catch {
+          }
+        }
+      }
+    }
+    freshDb.exec(`PRAGMA user_version = ${CONVERSATION_BLOB_RECOVERY_REBUILT}`);
+    freshDb.exec("PRAGMA wal_checkpoint(TRUNCATE)");
+    freshDb.exec("PRAGMA journal_mode = DELETE");
+  } finally {
+    try {
+      freshDb.close();
+    } catch {
+    }
+  }
+  removeSqliteSidecars(replacementPath);
+  removeSqliteDb({
+    dbPath: options.dbPath,
+    attempts: Math.ceil(options.busyTimeoutMs / 50),
+    retryDelayMs: 50
+  });
+  (0, import_node_fs2.renameSync)(replacementPath, options.dbPath);
+  const installedDb = openConfiguredConversationBlobDb(options.dbPath, options.busyTimeoutMs);
+  if (getHealth(installedDb) !== "healthy") {
+    installedDb.close();
+    throw new ConversationBlobRecoveryError(
+      "SAND_BLOB_RECOVERY_INSTALL_UNHEALTHY",
+      "installed conversation blob recovery is unhealthy"
+    );
+  }
+  const info = {
+    outcome: salvagedBlobs > 0 ? "recovered" : "reset",
+    quarantinePath,
+    salvagedBlobs
+  };
+  options.log?.(
+    `[agent-store-worker] conversation-blobs.db recovery: outcome=${info.outcome} agent=${options.agentId} quarantine=${info.quarantinePath != null ? (0, import_node_path.basename)(info.quarantinePath) : "none"} salvaged.blobs=${info.salvagedBlobs}`
+  );
+  try {
+    options.onRecovery?.(info);
+  } catch {
+  }
+  if (pendingPath != null) (0, import_node_fs2.rmSync)(pendingPath, { force: true });
+  return installedDb;
+}
+function findPendingRecovery(dbPath) {
+  const dir = (0, import_node_path.dirname)(dbPath);
+  const dbName = (0, import_node_path.basename)(dbPath);
+  const prefix = `${dbName}.corrupt-`;
+  const names = (0, import_node_fs2.readdirSync)(dir);
+  const quarantineMarkerNames = names.filter(
+    (name) => name.startsWith(prefix) && (name.endsWith(".intent") || name.endsWith(".pending"))
+  ).sort();
+  const inPlaceMarkerName = `${dbName}.pending`;
+  const markerNames = [
+    ...names.includes(inPlaceMarkerName) ? [inPlaceMarkerName] : [],
+    ...quarantineMarkerNames
+  ];
+  const markerName = markerNames.at(-1);
+  const quarantinePathFor = (name) => {
+    const markerPath = (0, import_node_path.join)(dir, name);
+    if (name === `${dbName}.pending`) return dbPath;
+    const suffix = name.endsWith(".intent") ? ".intent" : ".pending";
+    return markerPath.slice(0, -suffix.length);
+  };
+  const activeReplacement = markerName == null ? null : `${quarantinePathFor(markerName)}.replacement`;
+  for (const name of names) {
+    if ((name.startsWith(prefix) || name === `${dbName}.replacement`) && name.endsWith(".replacement")) {
+      const replacementPath = (0, import_node_path.join)(dir, name);
+      if (replacementPath !== activeReplacement) {
+        removeSqliteDb({ dbPath: replacementPath });
+      }
+    }
+  }
+  if (markerName == null) return void 0;
+  for (const staleName of markerNames.slice(0, -1)) {
+    (0, import_node_fs2.rmSync)((0, import_node_path.join)(dir, staleName), { force: true });
+    removeSqliteDb({
+      dbPath: `${quarantinePathFor(staleName)}.replacement`
+    });
+  }
+  const pendingPath = (0, import_node_path.join)(dir, markerName);
+  return {
+    pendingPath,
+    quarantinePath: quarantinePathFor(markerName)
+  };
+}
+function openConversationBlobDb(options) {
+  (0, import_node_fs2.mkdirSync)((0, import_node_path.dirname)(options.dbPath), { recursive: true });
+  const pending = findPendingRecovery(options.dbPath);
+  if (pending != null) {
+    return finishConversationBlobRecovery({
+      options,
+      quarantinePath: pending.quarantinePath,
+      pendingPath: pending.pendingPath
+    });
+  }
+  let db;
+  try {
+    db = openConfiguredConversationBlobDb(options.dbPath, options.busyTimeoutMs);
+  } catch (error) {
+    if (isSqliteIoError(error) || isSqliteCantOpenError(error)) {
+      removeSqliteSidecars(options.dbPath);
+      try {
+        db = openConfiguredConversationBlobDb(options.dbPath, options.busyTimeoutMs);
+      } catch (retryError) {
+        if (isSqliteCorruptError(retryError)) {
+          return recoverConversationBlobDb(options);
+        }
+        throw retryError;
+      }
+    } else if (isSqliteCorruptError(error)) {
+      return recoverConversationBlobDb(options);
+    } else {
+      throw error;
+    }
+  }
+  let health;
+  try {
+    health = runQuickCheck(db);
+  } catch (error) {
+    try {
+      db.close();
+    } catch {
+    }
+    if (isSqliteIoError(error) || isSqliteCantOpenError(error)) {
+      removeSqliteSidecars(options.dbPath);
+      try {
+        db = openConfiguredConversationBlobDb(options.dbPath, options.busyTimeoutMs);
+        health = runQuickCheck(db);
+      } catch (retryError) {
+        if (isSqliteIoError(retryError) || isSqliteCantOpenError(retryError) || isSqliteCorruptError(retryError)) {
+          return recoverConversationBlobDb(options);
+        }
+        throw retryError;
+      }
+    } else if (isSqliteCorruptError(error)) {
+      return recoverConversationBlobDb(options);
+    } else {
+      throw new ConversationBlobRecoveryError(
+        "SAND_BLOB_RECOVERY_SOURCE_UNAVAILABLE",
+        "conversation blob database health check is temporarily unavailable"
+      );
+    }
+  }
+  if (health === "healthy") return db;
+  try {
+    db.close();
+  } catch {
+  }
+  return recoverConversationBlobDb(options);
+}
+
+// src/host/agent-isolation/conversation-blob-store.ts
+var import_node_crypto = require("node:crypto");
+var import_node_fs4 = require("node:fs");
+

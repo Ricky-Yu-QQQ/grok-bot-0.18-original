@@ -1,0 +1,50 @@
+// ../packages/agent/dist/self-summary/self-summary.js
+var logger33 = createLogger("@anysphere/agent");
+function findLastUserMessageIndex(messages, options2) {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const msg = messages[i];
+    if (msg.role === "user" && (options2?.includeSummaryMessages || !msg.providerOptions?.cursor?.isSummary)) {
+      return i;
+    }
+  }
+  return -1;
+}
+function getMessagesToSummarize(messages) {
+  const { messagesForSummarization } = prepareMessagesForCompaction(messages);
+  return messagesForSummarization;
+}
+function countTurns(messages) {
+  if (messages.length < 2) {
+    return 0;
+  }
+  const messagesToBeSummarized = getMessagesToSummarize(messages);
+  let turnCount = 0;
+  for (const msg of messagesToBeSummarized) {
+    if (msg.role === "user" && !msg.providerOptions?.cursor?.isSummary) {
+      turnCount++;
+    }
+  }
+  return turnCount;
+}
+function shouldPerformSelfSummary(messages, tokenDetails, ctx, configTokenLimit) {
+  const turnCount = countTurns(messages);
+  if (turnCount >= SELF_SUMMARY_NUM_TURNS) {
+    return true;
+  }
+  const tokenCount = tokenDetails?.usedTokens !== void 0 && Number.isFinite(tokenDetails.usedTokens) && tokenDetails.usedTokens > 0 ? tokenDetails.usedTokens : estimateTokenCount2(messages, { includeNonTextContent: true });
+  const evalOverrideLimit = ctx !== void 0 ? EVAL_ENFORCED_SELF_SUMMARY_TOKEN_LIMIT(ctx) : void 0;
+  if (evalOverrideLimit !== void 0 && ctx !== void 0) {
+    logger33.info(ctx, "[self-summary] using eval override token limit", {
+      evalOverrideLimit,
+      configTokenLimit
+    });
+  }
+  const fractionLimit = tokenDetails?.maxTokens !== void 0 && tokenDetails.maxTokens > 0 ? Math.floor(tokenDetails.maxTokens * SELF_SUMMARY_CONTEXT_WINDOW_FRACTION) : void 0;
+  const tokenLimit = evalOverrideLimit ?? configTokenLimit ?? fractionLimit;
+  if (tokenLimit === void 0) {
+    return false;
+  }
+  const overTokenLimit = tokenCount >= tokenLimit;
+  return overTokenLimit;
+}
+

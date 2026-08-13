@@ -1,0 +1,114 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node@10.17.0/node_modules/@sentry/node/build/esm/integrations/tracing/prisma.js
+var INTEGRATION_NAME35 = "Prisma";
+function isPrismaV6TracingHelper(helper) {
+  return !!helper && typeof helper === "object" && "dispatchEngineSpans" in helper;
+}
+function getPrismaTracingHelper() {
+  const prismaInstrumentationObject = globalThis.PRISMA_INSTRUMENTATION;
+  const prismaTracingHelper = prismaInstrumentationObject && typeof prismaInstrumentationObject === "object" && "helper" in prismaInstrumentationObject ? prismaInstrumentationObject.helper : void 0;
+  return prismaTracingHelper;
+}
+var SentryPrismaInteropInstrumentation = class extends PrismaInstrumentation {
+  constructor() {
+    super();
+  }
+  enable() {
+    super.enable();
+    const prismaTracingHelper = getPrismaTracingHelper();
+    if (isPrismaV6TracingHelper(prismaTracingHelper)) {
+      prismaTracingHelper.createEngineSpan = (engineSpanEvent) => {
+        const tracer = trace.getTracer("prismaV5Compatibility");
+        const initialIdGenerator = tracer._idGenerator;
+        if (!initialIdGenerator) {
+          consoleSandbox(() => {
+            console.warn(
+              "[Sentry] Could not find _idGenerator on tracer, skipping Prisma v5 compatibility - some Prisma spans may be missing!"
+            );
+          });
+          return;
+        }
+        try {
+          engineSpanEvent.spans.forEach((engineSpan) => {
+            const kind = engineSpanKindToOTELSpanKind(engineSpan.kind);
+            const parentSpanId = engineSpan.parent_span_id;
+            const spanId = engineSpan.span_id;
+            const traceId = engineSpan.trace_id;
+            const links = engineSpan.links?.map((link) => {
+              return {
+                context: {
+                  traceId: link.trace_id,
+                  spanId: link.span_id,
+                  traceFlags: TraceFlags.SAMPLED
+                }
+              };
+            });
+            const ctx = trace.setSpanContext(context.active(), {
+              traceId,
+              spanId: parentSpanId,
+              traceFlags: TraceFlags.SAMPLED
+            });
+            context.with(ctx, () => {
+              const temporaryIdGenerator = {
+                generateTraceId: () => {
+                  return traceId;
+                },
+                generateSpanId: () => {
+                  return spanId;
+                }
+              };
+              tracer._idGenerator = temporaryIdGenerator;
+              const span = tracer.startSpan(engineSpan.name, {
+                kind,
+                links,
+                startTime: engineSpan.start_time,
+                attributes: engineSpan.attributes
+              });
+              span.end(engineSpan.end_time);
+              tracer._idGenerator = initialIdGenerator;
+            });
+          });
+        } finally {
+          tracer._idGenerator = initialIdGenerator;
+        }
+      };
+    }
+  }
+};
+function engineSpanKindToOTELSpanKind(engineSpanKind) {
+  switch (engineSpanKind) {
+    case "client":
+      return SpanKind.CLIENT;
+    case "internal":
+    default:
+      return SpanKind.INTERNAL;
+  }
+}
+var instrumentPrisma = generateInstrumentOnce(INTEGRATION_NAME35, (_options) => {
+  return new SentryPrismaInteropInstrumentation();
+});
+var prismaIntegration = defineIntegration((_options) => {
+  return {
+    name: INTEGRATION_NAME35,
+    setupOnce() {
+      instrumentPrisma();
+    },
+    setup(client) {
+      if (!getPrismaTracingHelper()) {
+        return;
+      }
+      client.on("spanStart", (span) => {
+        const spanJSON = spanToJSON(span);
+        if (spanJSON.description?.startsWith("prisma:")) {
+          span.setAttribute(SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN, "auto.db.otel.prisma");
+        }
+        if (spanJSON.description === "prisma:engine:db_query" && spanJSON.data["db.query.text"]) {
+          span.updateName(spanJSON.data["db.query.text"]);
+        }
+        if (spanJSON.description === "prisma:engine:db_query" && !spanJSON.data["db.system"]) {
+          span.setAttribute("db.system", "prisma");
+        }
+      });
+    }
+  };
+});
+

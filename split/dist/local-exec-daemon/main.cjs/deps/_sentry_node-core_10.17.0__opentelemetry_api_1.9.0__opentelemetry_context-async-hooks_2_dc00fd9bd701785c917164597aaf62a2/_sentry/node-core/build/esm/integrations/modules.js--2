@@ -1,0 +1,86 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/modules.js
+var moduleCache;
+var INTEGRATION_NAME14 = "Modules";
+var SERVER_MODULES = typeof __SENTRY_SERVER_MODULES__ === "undefined" ? {} : __SENTRY_SERVER_MODULES__;
+var _modulesIntegration = (() => {
+  return {
+    name: INTEGRATION_NAME14,
+    processEvent(event) {
+      event.modules = {
+        ...event.modules,
+        ..._getModules()
+      };
+      return event;
+    },
+    getModules: _getModules
+  };
+});
+var modulesIntegration = _modulesIntegration;
+function getRequireCachePaths() {
+  try {
+    return require.cache ? Object.keys(require.cache) : [];
+  } catch {
+    return [];
+  }
+}
+function collectModules() {
+  return {
+    ...SERVER_MODULES,
+    ...getModulesFromPackageJson(),
+    ...isCjs() ? collectRequireModules() : {}
+  };
+}
+function collectRequireModules() {
+  const mainPaths = require.main?.paths || [];
+  const paths = getRequireCachePaths();
+  const infos = {};
+  const seen = /* @__PURE__ */ new Set();
+  paths.forEach((path13) => {
+    let dir = path13;
+    const updir = () => {
+      const orig = dir;
+      dir = (0, import_node_path42.dirname)(orig);
+      if (!dir || orig === dir || seen.has(orig)) {
+        return void 0;
+      }
+      if (mainPaths.indexOf(dir) < 0) {
+        return updir();
+      }
+      const pkgfile = (0, import_node_path42.join)(orig, "package.json");
+      seen.add(orig);
+      if (!(0, import_node_fs18.existsSync)(pkgfile)) {
+        return updir();
+      }
+      try {
+        const info = JSON.parse((0, import_node_fs18.readFileSync)(pkgfile, "utf8"));
+        infos[info.name] = info.version;
+      } catch {
+      }
+    };
+    updir();
+  });
+  return infos;
+}
+function _getModules() {
+  if (!moduleCache) {
+    moduleCache = collectModules();
+  }
+  return moduleCache;
+}
+function getPackageJson() {
+  try {
+    const filePath = (0, import_node_path42.join)(process.cwd(), "package.json");
+    const packageJson = JSON.parse((0, import_node_fs18.readFileSync)(filePath, "utf8"));
+    return packageJson;
+  } catch {
+    return {};
+  }
+}
+function getModulesFromPackageJson() {
+  const packageJson = getPackageJson();
+  return {
+    ...packageJson.dependencies,
+    ...packageJson.devDependencies
+  };
+}
+

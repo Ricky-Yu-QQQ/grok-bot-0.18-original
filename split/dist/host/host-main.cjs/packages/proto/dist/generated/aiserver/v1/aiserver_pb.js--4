@@ -1,0 +1,4 @@
+// ../packages/proto/dist/generated/aiserver/v1/aiserver_pb.js
+init_repository_pb();
+init_docs_pb();
+

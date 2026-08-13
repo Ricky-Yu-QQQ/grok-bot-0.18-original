@@ -1,0 +1,65 @@
+// ../packages/local-exec/dist/index.js
+var init_dist14 = __esm({
+  "../packages/local-exec/dist/index.js"() {
+    "use strict";
+    init_agent_data_cleanup();
+    init_agent_store_conflict2();
+    init_agent_store_conflict_drain_accessor();
+    init_agent_store_conflict_journal();
+    init_background_shell2();
+    init_bare_git_workspace();
+    init_canvas_diagnostics2();
+    init_combined_mcp_lease();
+    init_computer_use3();
+    init_delete2();
+    init_extra_tools_mcp_lease();
+    init_fetch2();
+    init_file_change_tracker();
+    init_git_diff_parser();
+    init_git_executor();
+    init_grep2();
+    init_ls2();
+    init_mcp5();
+    init_mcp4();
+    init_mcp_disk_catalog_read();
+    init_mcp_disk_freshness_on_access();
+    init_mcp_file_system_writer();
+    init_mini_swe_agent_bash2();
+    init_pending_decision_provider();
+    init_pi();
+    init_provider();
+    init_read3();
+    init_record_screen2();
+    init_request_context2();
+    init_ripgrep_invocation_recorder();
+    init_ripwalk_cache();
+    init_sandbox_source_loader();
+    init_admin_command_denylist();
+    init_cloud_rules_service();
+    init_common3();
+    init_agent_skills_service();
+    init_builtin_skills_sync_service();
+    init_cursor_rules_service();
+    init_managed_skills_sync_service();
+    init_nested_extensibility();
+    init_plugin_commands_service();
+    init_plugin_hooks_service();
+    init_plugin_mcp_service();
+    init_plugins_service();
+    init_recursive_file_discovery();
+    init_skill_discovery();
+    init_subagents_service();
+    init_ignore_service();
+    init_permissions_service();
+    init_server_config_service();
+    init_team_settings_service();
+    init_shell3();
+    init_shell_core();
+    init_shell_manager();
+    init_shell_stream2();
+    init_static_mcp_lease();
+    init_common6();
+    init_write3();
+  }
+});
+

@@ -1,0 +1,3 @@
+// ../packages/local-exec/dist/write.js
+var logger17 = createLogger("LocalWriteExecutor");
+

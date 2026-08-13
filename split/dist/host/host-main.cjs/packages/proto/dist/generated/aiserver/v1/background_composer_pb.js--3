@@ -1,0 +1,5 @@
+// ../packages/proto/dist/generated/aiserver/v1/background_composer_pb.js
+init_agent_skills_pb();
+init_subagents_pb();
+init_system_prompt_pb();
+

@@ -1,0 +1,4 @@
+// ../packages/mcp-agent-exec/dist/loader.js
+init_dist5();
+var logger7 = createLogger("DefinitionMcpLoader");
+

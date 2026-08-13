@@ -1,0 +1,54 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@bufbuild+protobuf@1.10.1/node_modules/@bufbuild/protobuf/dist/esm/private/enum.js
+var enumTypeSymbol = /* @__PURE__ */ Symbol("@bufbuild/protobuf/enum-type");
+function getEnumType(enumObject) {
+  const t = enumObject[enumTypeSymbol];
+  assert(t, "missing enum type on enum object");
+  return t;
+}
+function setEnumType(enumObject, typeName, values, opt) {
+  enumObject[enumTypeSymbol] = makeEnumType(typeName, values.map((v) => ({
+    no: v.no,
+    name: v.name,
+    localName: enumObject[v.no]
+  })), opt);
+}
+function makeEnumType(typeName, values, _opt) {
+  const names = /* @__PURE__ */ Object.create(null);
+  const numbers = /* @__PURE__ */ Object.create(null);
+  const normalValues = [];
+  for (const value of values) {
+    const n = normalizeEnumValue(value);
+    normalValues.push(n);
+    names[value.name] = n;
+    numbers[value.no] = n;
+  }
+  return {
+    typeName,
+    values: normalValues,
+    // We do not surface options at this time
+    // options: opt?.options ?? Object.create(null),
+    findName(name) {
+      return names[name];
+    },
+    findNumber(no) {
+      return numbers[no];
+    }
+  };
+}
+function makeEnum(typeName, values, opt) {
+  const enumObject = {};
+  for (const value of values) {
+    const n = normalizeEnumValue(value);
+    enumObject[n.localName] = n.no;
+    enumObject[n.no] = n.localName;
+  }
+  setEnumType(enumObject, typeName, values, opt);
+  return enumObject;
+}
+function normalizeEnumValue(value) {
+  if ("localName" in value) {
+    return value;
+  }
+  return Object.assign(Object.assign({}, value), { localName: value.name });
+}
+

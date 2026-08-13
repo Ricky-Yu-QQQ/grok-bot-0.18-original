@@ -1,0 +1,100 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@modelcontextprotocol+sdk@1.25.1_patch_hash=09ddafc9053ad92a2da409aa9fafaaf83fd21f6a2f2_e8806df6da91a6761c4cbea9be229062/node_modules/@modelcontextprotocol/sdk/dist/esm/server/auth/errors.js
+var OAuthError, InvalidRequestError, InvalidClientError, InvalidGrantError, UnauthorizedClientError, UnsupportedGrantTypeError, InvalidScopeError, AccessDeniedError, ServerError, TemporarilyUnavailableError, UnsupportedResponseTypeError, UnsupportedTokenTypeError, InvalidTokenError, MethodNotAllowedError, TooManyRequestsError, InvalidClientMetadataError, InsufficientScopeError, InvalidTargetError, OAUTH_ERRORS;
+var init_errors6 = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@modelcontextprotocol+sdk@1.25.1_patch_hash=09ddafc9053ad92a2da409aa9fafaaf83fd21f6a2f2_e8806df6da91a6761c4cbea9be229062/node_modules/@modelcontextprotocol/sdk/dist/esm/server/auth/errors.js"() {
+    OAuthError = class extends Error {
+      constructor(message, errorUri) {
+        super(message);
+        this.errorUri = errorUri;
+        this.name = this.constructor.name;
+      }
+      /**
+       * Converts the error to a standard OAuth error response object
+       */
+      toResponseObject() {
+        const response = {
+          error: this.errorCode,
+          error_description: this.message
+        };
+        if (this.errorUri) {
+          response.error_uri = this.errorUri;
+        }
+        return response;
+      }
+      get errorCode() {
+        return this.constructor.errorCode;
+      }
+    };
+    InvalidRequestError = class extends OAuthError {
+    };
+    InvalidRequestError.errorCode = "invalid_request";
+    InvalidClientError = class extends OAuthError {
+    };
+    InvalidClientError.errorCode = "invalid_client";
+    InvalidGrantError = class extends OAuthError {
+    };
+    InvalidGrantError.errorCode = "invalid_grant";
+    UnauthorizedClientError = class extends OAuthError {
+    };
+    UnauthorizedClientError.errorCode = "unauthorized_client";
+    UnsupportedGrantTypeError = class extends OAuthError {
+    };
+    UnsupportedGrantTypeError.errorCode = "unsupported_grant_type";
+    InvalidScopeError = class extends OAuthError {
+    };
+    InvalidScopeError.errorCode = "invalid_scope";
+    AccessDeniedError = class extends OAuthError {
+    };
+    AccessDeniedError.errorCode = "access_denied";
+    ServerError = class extends OAuthError {
+    };
+    ServerError.errorCode = "server_error";
+    TemporarilyUnavailableError = class extends OAuthError {
+    };
+    TemporarilyUnavailableError.errorCode = "temporarily_unavailable";
+    UnsupportedResponseTypeError = class extends OAuthError {
+    };
+    UnsupportedResponseTypeError.errorCode = "unsupported_response_type";
+    UnsupportedTokenTypeError = class extends OAuthError {
+    };
+    UnsupportedTokenTypeError.errorCode = "unsupported_token_type";
+    InvalidTokenError = class extends OAuthError {
+    };
+    InvalidTokenError.errorCode = "invalid_token";
+    MethodNotAllowedError = class extends OAuthError {
+    };
+    MethodNotAllowedError.errorCode = "method_not_allowed";
+    TooManyRequestsError = class extends OAuthError {
+    };
+    TooManyRequestsError.errorCode = "too_many_requests";
+    InvalidClientMetadataError = class extends OAuthError {
+    };
+    InvalidClientMetadataError.errorCode = "invalid_client_metadata";
+    InsufficientScopeError = class extends OAuthError {
+    };
+    InsufficientScopeError.errorCode = "insufficient_scope";
+    InvalidTargetError = class extends OAuthError {
+    };
+    InvalidTargetError.errorCode = "invalid_target";
+    OAUTH_ERRORS = {
+      [InvalidRequestError.errorCode]: InvalidRequestError,
+      [InvalidClientError.errorCode]: InvalidClientError,
+      [InvalidGrantError.errorCode]: InvalidGrantError,
+      [UnauthorizedClientError.errorCode]: UnauthorizedClientError,
+      [UnsupportedGrantTypeError.errorCode]: UnsupportedGrantTypeError,
+      [InvalidScopeError.errorCode]: InvalidScopeError,
+      [AccessDeniedError.errorCode]: AccessDeniedError,
+      [ServerError.errorCode]: ServerError,
+      [TemporarilyUnavailableError.errorCode]: TemporarilyUnavailableError,
+      [UnsupportedResponseTypeError.errorCode]: UnsupportedResponseTypeError,
+      [UnsupportedTokenTypeError.errorCode]: UnsupportedTokenTypeError,
+      [InvalidTokenError.errorCode]: InvalidTokenError,
+      [MethodNotAllowedError.errorCode]: MethodNotAllowedError,
+      [TooManyRequestsError.errorCode]: TooManyRequestsError,
+      [InvalidClientMetadataError.errorCode]: InvalidClientMetadataError,
+      [InsufficientScopeError.errorCode]: InsufficientScopeError,
+      [InvalidTargetError.errorCode]: InvalidTargetError
+    };
+  }
+});
+

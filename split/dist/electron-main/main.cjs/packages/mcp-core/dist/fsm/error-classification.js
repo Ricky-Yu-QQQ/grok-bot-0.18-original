@@ -1,0 +1,12 @@
+// ../packages/mcp-core/dist/fsm/error-classification.js
+var init_error_classification = __esm({
+  "../packages/mcp-core/dist/fsm/error-classification.js"() {
+    "use strict";
+    init_auth3();
+    init_errors6();
+    init_oauth_errors();
+    init_error_message_utils();
+    init_reconnect_manager();
+  }
+});
+

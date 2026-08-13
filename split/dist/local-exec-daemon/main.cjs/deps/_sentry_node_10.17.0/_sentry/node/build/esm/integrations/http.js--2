@@ -1,0 +1,111 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node@10.17.0/node_modules/@sentry/node/build/esm/integrations/http.js
+var INTEGRATION_NAME21 = "Http";
+var INSTRUMENTATION_NAME2 = "@opentelemetry_sentry-patched/instrumentation-http";
+var instrumentSentryHttp2 = generateInstrumentOnce(
+  `${INTEGRATION_NAME21}.sentry`,
+  (options) => {
+    return new SentryHttpInstrumentation(options);
+  }
+);
+var instrumentOtelHttp = generateInstrumentOnce(INTEGRATION_NAME21, (config5) => {
+  const instrumentation = new import_instrumentation_http.HttpInstrumentation({
+    ...config5,
+    // This is hard-coded and can never be overridden by the user
+    disableIncomingRequestInstrumentation: true
+  });
+  try {
+    instrumentation["_diag"] = diag2.createComponentLogger({
+      namespace: INSTRUMENTATION_NAME2
+    });
+    instrumentation.instrumentationName = INSTRUMENTATION_NAME2;
+  } catch {
+  }
+  return instrumentation;
+});
+function _shouldUseOtelHttpInstrumentation(options, clientOptions = {}) {
+  if (typeof options.spans === "boolean") {
+    return options.spans;
+  }
+  if (clientOptions.skipOpenTelemetrySetup) {
+    return false;
+  }
+  if (!hasSpansEnabled(clientOptions) && NODE_VERSION.major >= 22) {
+    return false;
+  }
+  return true;
+}
+var httpIntegration2 = defineIntegration((options = {}) => {
+  const spans = options.spans ?? true;
+  const disableIncomingRequestSpans = options.disableIncomingRequestSpans;
+  const serverOptions = {
+    sessions: options.trackIncomingRequestsAsSessions,
+    sessionFlushingDelayMS: options.sessionFlushingDelayMS,
+    ignoreRequestBody: options.ignoreIncomingRequestBody,
+    maxRequestBodySize: options.maxIncomingRequestBodySize
+  };
+  const serverSpansOptions = {
+    ignoreIncomingRequests: options.ignoreIncomingRequests,
+    ignoreStaticAssets: options.ignoreStaticAssets,
+    ignoreStatusCodes: options.dropSpansForIncomingRequestStatusCodes,
+    instrumentation: options.instrumentation,
+    onSpanCreated: options.incomingRequestSpanHook
+  };
+  const server = httpServerIntegration(serverOptions);
+  const serverSpans = httpServerSpansIntegration(serverSpansOptions);
+  const enableServerSpans = spans && !disableIncomingRequestSpans;
+  return {
+    name: INTEGRATION_NAME21,
+    setup(client) {
+      const clientOptions = client.getOptions();
+      if (enableServerSpans && hasSpansEnabled(clientOptions)) {
+        serverSpans.setup(client);
+      }
+    },
+    setupOnce() {
+      const clientOptions = getClient()?.getOptions() || {};
+      const useOtelHttpInstrumentation = _shouldUseOtelHttpInstrumentation(options, clientOptions);
+      server.setupOnce();
+      const sentryHttpInstrumentationOptions = {
+        breadcrumbs: options.breadcrumbs,
+        propagateTraceInOutgoingRequests: !useOtelHttpInstrumentation,
+        ignoreOutgoingRequests: options.ignoreOutgoingRequests
+      };
+      instrumentSentryHttp2(sentryHttpInstrumentationOptions);
+      if (useOtelHttpInstrumentation) {
+        const instrumentationConfig = getConfigWithDefaults(options);
+        instrumentOtelHttp(instrumentationConfig);
+      }
+    },
+    processEvent(event) {
+      return serverSpans.processEvent(event);
+    }
+  };
+});
+function getConfigWithDefaults(options = {}) {
+  const instrumentationConfig = {
+    ignoreOutgoingRequestHook: (request2) => {
+      const url3 = getRequestUrl(request2);
+      if (!url3) {
+        return false;
+      }
+      const _ignoreOutgoingRequests = options.ignoreOutgoingRequests;
+      if (_ignoreOutgoingRequests?.(url3, request2)) {
+        return true;
+      }
+      return false;
+    },
+    requireParentforOutgoingSpans: false,
+    requestHook: (span, req) => {
+      addOriginToSpan2(span, "auto.http.otel.http");
+      options.instrumentation?.requestHook?.(span, req);
+    },
+    responseHook: (span, res) => {
+      options.instrumentation?.responseHook?.(span, res);
+    },
+    applyCustomAttributesOnSpan: (span, request2, response) => {
+      options.instrumentation?.applyCustomAttributesOnSpan?.(span, request2, response);
+    }
+  };
+  return instrumentationConfig;
+}
+

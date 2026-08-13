@@ -1,0 +1,42 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect@1.6.1_patch_hash=c9c7616ccfc0246b19c6537f56676d8501713cb6c94b440d13_ef7275568c8b1f1f499006dc986c70d2/node_modules/@connectrpc/connect/dist/esm/protocol-connect/validate-response.js
+function validateResponse(methodKind, useBinaryFormat, status, headers) {
+  const mimeType = headers.get(headerContentType);
+  const parsedType3 = parseContentType(mimeType);
+  if (status !== 200) {
+    const errorFromStatus = new ConnectError(`HTTP ${status}`, codeFromHttpStatus(status), headers);
+    if (methodKind == MethodKind.Unary && parsedType3 && !parsedType3.binary) {
+      return { isUnaryError: true, unaryError: errorFromStatus };
+    }
+    throw errorFromStatus;
+  }
+  const allowedContentType = {
+    binary: useBinaryFormat,
+    stream: methodKind !== MethodKind.Unary
+  };
+  if ((parsedType3 === null || parsedType3 === void 0 ? void 0 : parsedType3.binary) !== allowedContentType.binary || parsedType3.stream !== allowedContentType.stream) {
+    throw new ConnectError(`unsupported content type ${mimeType}`, parsedType3 === void 0 ? Code.Unknown : Code.Internal, headers);
+  }
+  return { isUnaryError: false };
+}
+function validateResponseWithCompression(methodKind, acceptCompression, useBinaryFormat, status, headers) {
+  let compression;
+  const encoding = headers.get(methodKind == MethodKind.Unary ? headerUnaryEncoding : headerStreamEncoding);
+  if (encoding != null && encoding.toLowerCase() !== "identity") {
+    compression = acceptCompression.find((c) => c.name === encoding);
+    if (!compression) {
+      throw new ConnectError(`unsupported response encoding "${encoding}"`, Code.Internal, headers);
+    }
+  }
+  return Object.assign({ compression }, validateResponse(methodKind, useBinaryFormat, status, headers));
+}
+var init_validate_response = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect@1.6.1_patch_hash=c9c7616ccfc0246b19c6537f56676d8501713cb6c94b440d13_ef7275568c8b1f1f499006dc986c70d2/node_modules/@connectrpc/connect/dist/esm/protocol-connect/validate-response.js"() {
+    init_esm();
+    init_code();
+    init_http_status();
+    init_connect_error();
+    init_content_type();
+    init_headers();
+  }
+});
+

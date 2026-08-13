@@ -1,0 +1,65 @@
+// ../packages/agent-exec/dist/index.js
+var init_dist6 = __esm({
+  "../packages/agent-exec/dist/index.js"() {
+    "use strict";
+    init_adopt();
+    init_agent_skill_metadata();
+    init_agent_store_conflict();
+    init_agent_store_conflict_notice();
+    init_await_outcome();
+    init_background_completion_dispatch();
+    init_background_shell();
+    init_background_work_metadata();
+    init_background_work_registry();
+    init_canvas_diagnostics();
+    init_common();
+    init_computer_use();
+    init_controlled();
+    init_conversation_search();
+    init_delete();
+    init_diagnostics();
+    init_exec_error();
+    init_execution_timing();
+    init_fetch();
+    init_git_diff();
+    init_grep();
+    init_hook_executor();
+    init_hook_metadata();
+    init_ls();
+    init_mcp2();
+    init_mcp_allowlist_precheck();
+    init_mcp_disk_catalog();
+    init_mini_swe_agent_bash();
+    init_pi_bash();
+    init_pi_edit();
+    init_pi_find();
+    init_pi_grep();
+    init_pi_ls();
+    init_pi_read();
+    init_pi_write();
+    init_read();
+    init_readonly_resource_accessor();
+    init_record_screen();
+    init_remote();
+    init_request_context();
+    init_request_context_parts();
+    init_resource_provider();
+    init_serialization();
+    init_shell();
+    init_shell_allowlist_precheck();
+    init_shell_control();
+    init_shell_hook_approval();
+    init_shell_stream();
+    init_smart_mode_classifier();
+    init_subagent();
+    init_subagent_await();
+    init_subagent_control();
+    init_subagent_lifecycle_state_machine();
+    init_subagent_lifecycle_store();
+    init_subagent_queue();
+    init_wakeup();
+    init_web_fetch_allowlist_precheck();
+    init_write();
+  }
+});
+

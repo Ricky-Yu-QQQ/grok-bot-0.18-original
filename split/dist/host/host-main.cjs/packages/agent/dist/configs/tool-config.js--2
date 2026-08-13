@@ -1,0 +1,3 @@
+// ../packages/agent/dist/configs/tool-config.js
+var logger86 = createLogger("@anysphere/agent:tool-config");
+

@@ -1,0 +1,4 @@
+// ../packages/proto/dist/generated/aiserver/v1/aiserver_pb.js
+init_exec_pb();
+init_agent_service_pb();
+

@@ -1,0 +1,57 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node@10.17.0/node_modules/@sentry/node/build/esm/integrations/tracing/redis.js
+var INTEGRATION_NAME32 = "Redis";
+var _redisOptions = {};
+var cacheResponseHook = (span, redisCommand, cmdArgs, response) => {
+  span.setAttribute(SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN, "auto.db.otel.redis");
+  const safeKey = getCacheKeySafely(redisCommand, cmdArgs);
+  const cacheOperation = getCacheOperation(redisCommand);
+  if (!safeKey || !cacheOperation || !_redisOptions.cachePrefixes || !shouldConsiderForCache(redisCommand, safeKey, _redisOptions.cachePrefixes)) {
+    return;
+  }
+  const networkPeerAddress = spanToJSON(span).data["net.peer.name"];
+  const networkPeerPort = spanToJSON(span).data["net.peer.port"];
+  if (networkPeerPort && networkPeerAddress) {
+    span.setAttributes({ "network.peer.address": networkPeerAddress, "network.peer.port": networkPeerPort });
+  }
+  const cacheItemSize = calculateCacheItemSize(response);
+  if (cacheItemSize) {
+    span.setAttribute(SEMANTIC_ATTRIBUTE_CACHE_ITEM_SIZE, cacheItemSize);
+  }
+  if (isInCommands(GET_COMMANDS, redisCommand) && cacheItemSize !== void 0) {
+    span.setAttribute(SEMANTIC_ATTRIBUTE_CACHE_HIT, cacheItemSize > 0);
+  }
+  span.setAttributes({
+    [SEMANTIC_ATTRIBUTE_SENTRY_OP]: cacheOperation,
+    [SEMANTIC_ATTRIBUTE_CACHE_KEY]: safeKey
+  });
+  const spanDescription = safeKey.join(", ");
+  span.updateName(truncate(spanDescription, 1024));
+};
+var instrumentIORedis = generateInstrumentOnce(`${INTEGRATION_NAME32}.IORedis`, () => {
+  return new import_instrumentation_ioredis.IORedisInstrumentation({
+    responseHook: cacheResponseHook
+  });
+});
+var instrumentRedisModule = generateInstrumentOnce(`${INTEGRATION_NAME32}.Redis`, () => {
+  return new import_instrumentation_redis.RedisInstrumentation({
+    responseHook: cacheResponseHook
+  });
+});
+var instrumentRedis = Object.assign(
+  () => {
+    instrumentIORedis();
+    instrumentRedisModule();
+  },
+  { id: INTEGRATION_NAME32 }
+);
+var _redisIntegration = ((options = {}) => {
+  return {
+    name: INTEGRATION_NAME32,
+    setupOnce() {
+      _redisOptions = options;
+      instrumentRedis();
+    }
+  };
+});
+var redisIntegration = defineIntegration(_redisIntegration);
+

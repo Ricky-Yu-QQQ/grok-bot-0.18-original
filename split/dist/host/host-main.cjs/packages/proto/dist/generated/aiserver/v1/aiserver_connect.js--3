@@ -1,0 +1,3312 @@
+// ../packages/proto/dist/generated/aiserver/v1/aiserver_connect.js
+init_bidi_pb();
+init_agent_service_pb();
+var AiService = {
+  typeName: "aiserver.v1.AiService",
+  methods: {
+    /**
+     * @generated from rpc aiserver.v1.AiService.ServerTime
+     */
+    serverTime: {
+      name: "ServerTime",
+      I: ServerTimeRequest,
+      O: ServerTimeResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.HealthCheck
+     */
+    healthCheck: {
+      name: "HealthCheck",
+      I: HealthCheckRequest,
+      O: HealthCheckResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.PrivacyCheck
+     */
+    privacyCheck: {
+      name: "PrivacyCheck",
+      I: PrivacyCheckRequest,
+      O: PrivacyCheckResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.TimeLeftHealthCheck
+     */
+    timeLeftHealthCheck: {
+      name: "TimeLeftHealthCheck",
+      I: HealthCheckRequest,
+      O: TimeLeftHealthCheckResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ThrowErrorCheck
+     */
+    throwErrorCheck: {
+      name: "ThrowErrorCheck",
+      I: ThrowErrorCheckRequest,
+      O: ThrowErrorCheckResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.AvailableModels
+     */
+    availableModels: {
+      name: "AvailableModels",
+      I: AvailableModelsRequest,
+      O: AvailableModelsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamChatTryReallyHard
+     * @deprecated
+     */
+    streamChatTryReallyHard: {
+      name: "StreamChatTryReallyHard",
+      I: GetChatRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RerankDocuments
+     */
+    rerankDocuments: {
+      name: "RerankDocuments",
+      I: RerankDocumentsRequest,
+      O: RerankDocumentsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamComposer
+     * @deprecated
+     */
+    streamComposer: {
+      name: "StreamComposer",
+      I: GetComposerChatRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamComposerContext
+     * @deprecated
+     */
+    streamComposerContext: {
+      name: "StreamComposerContext",
+      I: StreamChatContextRequest,
+      O: StreamChatContextResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.WarmComposerCache
+     */
+    warmComposerCache: {
+      name: "WarmComposerCache",
+      I: GetComposerChatRequest,
+      O: WarmComposerCacheResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.KeepComposerCacheWarm
+     */
+    keepComposerCacheWarm: {
+      name: "KeepComposerCacheWarm",
+      I: KeepComposerCacheWarmRequest,
+      O: KeepComposerCacheWarmResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CountTokens
+     */
+    countTokens: {
+      name: "CountTokens",
+      I: CountTokensRequest,
+      O: CountTokensResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamPotentialLocs
+     */
+    streamPotentialLocs: {
+      name: "StreamPotentialLocs",
+      I: PotentialLocsRequest,
+      O: PotentialLocsResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamPotentialLocsUnderneath
+     */
+    streamPotentialLocsUnderneath: {
+      name: "StreamPotentialLocsUnderneath",
+      I: PotentialLocsUnderneathRequest,
+      O: PotentialLocsUnderneathResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamPotentialLocsInitialQueries
+     */
+    streamPotentialLocsInitialQueries: {
+      name: "StreamPotentialLocsInitialQueries",
+      I: PotentialLocsInitialQueriesRequest,
+      O: PotentialLocsInitialQueriesResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetChatTitle
+     */
+    getChatTitle: {
+      name: "GetChatTitle",
+      I: GetChatTitleRequest,
+      O: GetChatTitleResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetCompletion
+     */
+    getCompletion: {
+      name: "GetCompletion",
+      I: GetCompletionRequest,
+      O: GetCompletionResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.IsolatedTreesitter
+     */
+    isolatedTreesitter: {
+      name: "IsolatedTreesitter",
+      I: IsolatedTreesitterRequest,
+      O: IsolatedTreesitterResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetSimplePrompt
+     */
+    getSimplePrompt: {
+      name: "GetSimplePrompt",
+      I: GetSimplePromptRequest,
+      O: GetSimplePromptResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetPassthroughPrompt
+     */
+    getPassthroughPrompt: {
+      name: "GetPassthroughPrompt",
+      I: GetPassthroughPromptRequest,
+      O: GetPassthroughPromptResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.SuggestQuickActions
+     */
+    suggestQuickActions: {
+      name: "SuggestQuickActions",
+      I: SuggestQuickActionsRequest,
+      O: SuggestQuickActionsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckLongFilesFit
+     */
+    checkLongFilesFit: {
+      name: "CheckLongFilesFit",
+      I: GetChatRequest,
+      O: CheckLongFilesFitResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetEvaluationPrompt
+     */
+    getEvaluationPrompt: {
+      name: "GetEvaluationPrompt",
+      I: GetEvaluationPromptRequest,
+      O: GetEvaluationPromptResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * user info may contain a number of different things
+     *
+     * @generated from rpc aiserver.v1.AiService.GetUserInfo
+     */
+    getUserInfo: {
+      name: "GetUserInfo",
+      I: GetUserInfoRequest,
+      O: GetUserInfoResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamChat
+     * @deprecated
+     */
+    streamChat: {
+      name: "StreamChat",
+      I: GetChatRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamChatWeb
+     * @deprecated
+     */
+    streamChatWeb: {
+      name: "StreamChatWeb",
+      I: GetChatRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.WarmChatCache
+     * @deprecated
+     */
+    warmChatCache: {
+      name: "WarmChatCache",
+      I: WarmChatCacheRequest,
+      O: WarmChatCacheResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamEdit
+     * @deprecated
+     */
+    streamEdit: {
+      name: "StreamEdit",
+      I: StreamEditRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.PreloadEdit
+     */
+    preloadEdit: {
+      name: "PreloadEdit",
+      I: PreloadEditRequest,
+      O: PreloadEditResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamFastEdit
+     */
+    streamFastEdit: {
+      name: "StreamFastEdit",
+      I: StreamFastEditRequest,
+      O: StreamFastEditResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamGenerate
+     * @deprecated
+     */
+    streamGenerate: {
+      name: "StreamGenerate",
+      I: StreamGenerateRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamInlineLongCompletion
+     */
+    streamInlineLongCompletion: {
+      name: "StreamInlineLongCompletion",
+      I: StreamInlineLongCompletionRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.SlashEdit
+     */
+    slashEdit: {
+      name: "SlashEdit",
+      I: SlashEditRequest,
+      O: SlashEditResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.SlashEditFollowUpWithPreviousEdits
+     */
+    slashEditFollowUpWithPreviousEdits: {
+      name: "SlashEditFollowUpWithPreviousEdits",
+      I: SlashEditFollowUpWithPreviousEditsRequest,
+      O: StreamSlashEditFollowUpWithPreviousEditsResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamAiPreviews
+     */
+    streamAiPreviews: {
+      name: "StreamAiPreviews",
+      I: StreamAiPreviewsRequest,
+      O: StreamAiPreviewsResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ShouldTurnOnCppOnboarding
+     */
+    shouldTurnOnCppOnboarding: {
+      name: "ShouldTurnOnCppOnboarding",
+      I: ShouldTurnOnCppOnboardingRequest,
+      O: ShouldTurnOnCppOnboardingResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetComposerAutocomplete
+     */
+    getComposerAutocomplete: {
+      name: "GetComposerAutocomplete",
+      I: GetComposerAutocompleteRequest,
+      O: GetComposerAutocompleteResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamReview
+     */
+    streamReview: {
+      name: "StreamReview",
+      I: ReviewRequest,
+      O: ReviewResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamReviewChat
+     */
+    streamReviewChat: {
+      name: "StreamReviewChat",
+      I: ReviewChatRequest,
+      O: ReviewChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * Checking queue position
+     *
+     * @generated from rpc aiserver.v1.AiService.CheckQueuePosition
+     */
+    checkQueuePosition: {
+      name: "CheckQueuePosition",
+      I: CheckQueuePositionRequest,
+      O: CheckQueuePositionResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckUsageBasedPrice
+     */
+    checkUsageBasedPrice: {
+      name: "CheckUsageBasedPrice",
+      I: CheckUsageBasedPriceRequest,
+      O: CheckUsageBasedPriceResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.DoThisForMeCheck
+     */
+    doThisForMeCheck: {
+      name: "DoThisForMeCheck",
+      I: DoThisForMeCheckRequest,
+      O: DoThisForMeCheckResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamDoThisForMe
+     */
+    streamDoThisForMe: {
+      name: "StreamDoThisForMe",
+      I: DoThisForMeRequest,
+      O: DoThisForMeResponseWrapped,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * Toolformer!
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamChatToolformer
+     */
+    streamChatToolformer: {
+      name: "StreamChatToolformer",
+      I: GetChatRequest,
+      O: StreamChatToolformerResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * StreamChatToolformerContinue is used to continue the toolformer invokation
+     * after running a local tool
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamChatToolformerContinue
+     */
+    streamChatToolformerContinue: {
+      name: "StreamChatToolformerContinue",
+      I: StreamChatToolformerContinueRequest,
+      O: StreamChatToolformerResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.PushAiThought
+     */
+    pushAiThought: {
+      name: "PushAiThought",
+      I: PushAiThoughtRequest,
+      O: PushAiThoughtResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckDoableAsTask
+     */
+    checkDoableAsTask: {
+      name: "CheckDoableAsTask",
+      I: CheckDoableAsTaskRequest,
+      O: CheckDoableAsTaskResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportGroundTruthCandidate
+     */
+    reportGroundTruthCandidate: {
+      name: "ReportGroundTruthCandidate",
+      I: ReportGroundTruthCandidateRequest,
+      O: ReportGroundTruthCandidateResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportCmdKFate
+     */
+    reportCmdKFate: {
+      name: "ReportCmdKFate",
+      I: ReportCmdKFateRequest,
+      O: ReportCmdKFateResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ShowWelcomeScreen
+     */
+    showWelcomeScreen: {
+      name: "ShowWelcomeScreen",
+      I: ShowWelcomeScreenRequest,
+      O: ShowWelcomeScreenResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * ----------------------------------
+     * Interface agent (you implement a *.ai.ts, you can start the
+     * interface agent to go do your work for you) // where do I call command K + define messa
+     * ----------------------------------
+     *
+     * @generated from rpc aiserver.v1.AiService.InterfaceAgentInit
+     */
+    interfaceAgentInit: {
+      name: "InterfaceAgentInit",
+      I: InterfaceAgentInitRequest,
+      O: InterfaceAgentInitResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamInterfaceAgentStatus
+     */
+    streamInterfaceAgentStatus: {
+      name: "StreamInterfaceAgentStatus",
+      I: StreamInterfaceAgentStatusRequest,
+      O: StreamInterfaceAgentStatusResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * a "TaskGet" method has a special meaning.
+     * it is implemented as a task, which means that the request can take actions
+     * in the client while producing its response therefore, it is technically a
+     * streaming RPC, with exactly two messages: (1) just the task uuid to connect
+     * to, and (2) the actual response
+     *
+     * @generated from rpc aiserver.v1.AiService.TaskGetInterfaceAgentStatus
+     */
+    taskGetInterfaceAgentStatus: {
+      name: "TaskGetInterfaceAgentStatus",
+      I: TaskGetInterfaceAgentStatusRequest,
+      O: TaskGetInterfaceAgentStatusResponseWrapped,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.UpdateVscodeProfile
+     */
+    updateVscodeProfile: {
+      name: "UpdateVscodeProfile",
+      I: UpdateVscodeProfileRequest,
+      O: UpdateVscodeProfileResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * task data model:
+     *
+     * on the server we store the task state, which the user never really sees.
+     * this is everything that's needed to continue executing the task, and is
+     * generally stored in memory but may also be persisted to disk on the server
+     * we also store an append-only task log, which the client can listen to. this
+     * append-only log is a chronological time-line of everything that happened.
+     * the server is the source of truth here
+     *
+     * we init a task with a task instruction, and get back a task id
+     * TODO: we want to support specific chains for a task too
+     *
+     * @generated from rpc aiserver.v1.AiService.TaskInit
+     */
+    taskInit: {
+      name: "TaskInit",
+      I: TaskInitRequest,
+      O: TaskInitResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.TaskPause
+     */
+    taskPause: {
+      name: "TaskPause",
+      I: TaskPauseRequest,
+      O: TaskPauseResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.TaskInfo
+     */
+    taskInfo: {
+      name: "TaskInfo",
+      I: TaskInfoRequest,
+      O: TaskInfoResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * we can listen to a specific task id (only the user who created the task
+     * can) this listens to the task log, which (for now) is append-only (so
+     * people can cache if they want to) this will return an error if the user
+     * does not have permissions to listen to the given task this will first
+     * return the *current* task state, and then stream the log the stream ends
+     * when: (done || paused) && (last log item has been delivered)
+     *
+     * @generated from rpc aiserver.v1.AiService.TaskStreamLog
+     */
+    taskStreamLog: {
+      name: "TaskStreamLog",
+      I: TaskStreamLogRequest,
+      O: TaskStreamLogResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * the user can interrupt the task with a message
+     *
+     * @generated from rpc aiserver.v1.AiService.TaskSendMessage
+     */
+    taskSendMessage: {
+      name: "TaskSendMessage",
+      I: TaskSendMessageRequest,
+      O: TaskSendMessageResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * we call taskprovideresult when providing a result from an action to the
+     * task
+     *
+     * @generated from rpc aiserver.v1.AiService.TaskProvideResult
+     */
+    taskProvideResult: {
+      name: "TaskProvideResult",
+      I: TaskProvideResultRequest,
+      O: TaskProvideResultResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CreateExperimentalIndex
+     * @deprecated
+     */
+    createExperimentalIndex: {
+      name: "CreateExperimentalIndex",
+      I: CreateExperimentalIndexRequest,
+      O: CreateExperimentalIndexResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ListExperimentalIndexFiles
+     * @deprecated
+     */
+    listExperimentalIndexFiles: {
+      name: "ListExperimentalIndexFiles",
+      I: ListExperimentalIndexFilesRequest,
+      O: ListExperimentalIndexFilesResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ListenExperimentalIndex
+     * @deprecated
+     */
+    listenExperimentalIndex: {
+      name: "ListenExperimentalIndex",
+      I: ListenExperimentalIndexRequest,
+      O: ListenExperimentalIndexResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RegisterFileToIndex
+     * @deprecated
+     */
+    registerFileToIndex: {
+      name: "RegisterFileToIndex",
+      I: RegisterFileToIndexRequest,
+      O: RequestReceivedResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.SetupIndexDependencies
+     * @deprecated
+     */
+    setupIndexDependencies: {
+      name: "SetupIndexDependencies",
+      I: SetupIndexDependenciesRequest,
+      O: SetupIndexDependenciesResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ComputeIndexTopoSort
+     * @deprecated
+     */
+    computeIndexTopoSort: {
+      name: "ComputeIndexTopoSort",
+      I: ComputeIndexTopoSortRequest,
+      O: ComputeIndexTopoSortResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamChatDeepContext
+     */
+    streamChatDeepContext: {
+      name: "StreamChatDeepContext",
+      I: StreamChatDeepContextRequest,
+      O: StreamChatDeepContextResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ChooseCodeReferences
+     * @deprecated
+     */
+    chooseCodeReferences: {
+      name: "ChooseCodeReferences",
+      I: ChooseCodeReferencesRequest,
+      O: RequestReceivedResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RegisterCodeReferences
+     * @deprecated
+     */
+    registerCodeReferences: {
+      name: "RegisterCodeReferences",
+      I: RegisterCodeReferencesRequest,
+      O: RegisterCodeReferencesResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ExtractPaths
+     * @deprecated
+     */
+    extractPaths: {
+      name: "ExtractPaths",
+      I: ExtractPathsRequest,
+      O: ExtractPathsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.SummarizeWithReferences
+     * @deprecated
+     */
+    summarizeWithReferences: {
+      name: "SummarizeWithReferences",
+      I: SummarizeWithReferencesRequest,
+      O: RequestReceivedResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.DocumentationQuery
+     */
+    documentationQuery: {
+      name: "DocumentationQuery",
+      I: DocumentationQueryRequest,
+      O: DocumentationQueryResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.AvailableDocs
+     */
+    availableDocs: {
+      name: "AvailableDocs",
+      I: AvailableDocsRequest,
+      O: AvailableDocsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RunWebSearch
+     */
+    runWebSearch: {
+      name: "RunWebSearch",
+      I: RunWebSearchRequest,
+      O: RunWebSearchResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RunWebFetch
+     */
+    runWebFetch: {
+      name: "RunWebFetch",
+      I: RunWebFetchRequest,
+      O: RunWebFetchResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RunGenerateImage
+     */
+    runGenerateImage: {
+      name: "RunGenerateImage",
+      I: RunGenerateImageRequest,
+      O: RunGenerateImageResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportFeedback
+     */
+    reportFeedback: {
+      name: "ReportFeedback",
+      I: ReportFeedbackRequest,
+      O: ReportFeedbackResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportBug
+     */
+    reportBug: {
+      name: "ReportBug",
+      I: ReportBugRequest,
+      O: ReportBugResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamChatContext
+     * @deprecated
+     */
+    streamChatContext: {
+      name: "StreamChatContext",
+      I: StreamChatContextRequest,
+      O: StreamChatContextResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GenerateTldr
+     * @deprecated
+     */
+    generateTldr: {
+      name: "GenerateTldr",
+      I: GenerateTldrRequest,
+      O: GenerateTldrResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * the TaskStream has a special meaning
+     * it creates a background task that allows this endpoint to take actions in
+     * the editor this is potentially quite useful
+     *
+     * @generated from rpc aiserver.v1.AiService.TaskStreamChatContext
+     * @deprecated
+     */
+    taskStreamChatContext: {
+      name: "TaskStreamChatContext",
+      I: TaskStreamChatContextRequest,
+      O: TaskStreamChatContextResponseWrapped,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RerankResults
+     */
+    rerankResults: {
+      name: "RerankResults",
+      I: RerankerRequest,
+      O: RerankerResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ModelQuery
+     */
+    modelQuery: {
+      name: "ModelQuery",
+      I: ModelQueryRequest,
+      O: ModelQueryResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ModelQueryV2
+     */
+    modelQueryV2: {
+      name: "ModelQueryV2",
+      I: ModelQueryRequest,
+      O: ModelQueryResponseV2,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.IntentPrediction
+     */
+    intentPrediction: {
+      name: "IntentPrediction",
+      I: IntentPredictionRequest,
+      O: IntentPredictionResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetChatSuggestions
+     * @deprecated
+     */
+    getChatSuggestions: {
+      name: "GetChatSuggestions",
+      I: GetChatSuggestionsRequest,
+      O: GetChatSuggestionsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetUserInstructions
+     */
+    getUserInstructions: {
+      name: "GetUserInstructions",
+      I: GetUserInstructionsRequest,
+      O: GetUserInstructionsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamCursorTutor
+     * @deprecated
+     */
+    streamCursorTutor: {
+      name: "StreamCursorTutor",
+      I: StreamCursorTutorRequest,
+      O: StreamCursorTutorResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckFeatureStatus
+     */
+    checkFeatureStatus: {
+      name: "CheckFeatureStatus",
+      I: CheckFeatureStatusRequest,
+      O: CheckFeatureStatusResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckFeaturesStatus
+     */
+    checkFeaturesStatus: {
+      name: "CheckFeaturesStatus",
+      I: CheckFeaturesStatusRequest,
+      O: CheckFeaturesStatusResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckFeatureStatusUnauthenticated
+     */
+    checkFeatureStatusUnauthenticated: {
+      name: "CheckFeatureStatusUnauthenticated",
+      I: CheckFeatureStatusRequest,
+      O: CheckFeatureStatusResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * for long-context mode - I prefer to filter on-client.
+     *
+     * @generated from rpc aiserver.v1.AiService.GetEffectiveTokenLimit
+     */
+    getEffectiveTokenLimit: {
+      name: "GetEffectiveTokenLimit",
+      I: GetEffectiveTokenLimitRequest,
+      O: GetEffectiveTokenLimitResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * ----------- cpp -----------------------------
+     *
+     * @generated from rpc aiserver.v1.AiService.GetContextScores
+     */
+    getContextScores: {
+      name: "GetContextScores",
+      I: ContextScoresRequest,
+      O: ContextScoresResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * main rpc call for getting cpp completions.
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamCpp
+     */
+    streamCpp: {
+      name: "StreamCpp",
+      I: StreamCppRequest,
+      O: StreamCppResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * the cpp config that the client uses from the server.
+     * TODO (Aman): Deprecate this after enough client updates have propagated
+     *
+     * @generated from rpc aiserver.v1.AiService.CppConfig
+     */
+    cppConfig: {
+      name: "CppConfig",
+      I: CppConfigRequest,
+      O: CppConfigResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * check if cpp should even append history, just to control this from our server.
+     *
+     * @generated from rpc aiserver.v1.AiService.CppEditHistoryStatus
+     */
+    cppEditHistoryStatus: {
+      name: "CppEditHistoryStatus",
+      I: CppEditHistoryStatusRequest,
+      O: CppEditHistoryStatusResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * main telemetry call. high throughput.
+     *
+     * @generated from rpc aiserver.v1.AiService.CppAppend
+     */
+    cppAppend: {
+      name: "CppAppend",
+      I: CppAppendRequest,
+      O: CppAppendResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RefreshTabContext
+     */
+    refreshTabContext: {
+      name: "RefreshTabContext",
+      I: RefreshTabContextRequest,
+      O: RefreshTabContextResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckNumberConfig
+     */
+    checkNumberConfig: {
+      name: "CheckNumberConfig",
+      I: CheckNumberConfigRequest,
+      O: CheckNumberConfigResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckNumberConfigUnauthenticated
+     */
+    checkNumberConfigUnauthenticated: {
+      name: "CheckNumberConfigUnauthenticated",
+      I: CheckNumberConfigRequest,
+      O: CheckNumberConfigResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckNumberConfigs
+     */
+    checkNumberConfigs: {
+      name: "CheckNumberConfigs",
+      I: CheckNumberConfigsRequest,
+      O: CheckNumberConfigsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamTerminalAutocomplete
+     */
+    streamTerminalAutocomplete: {
+      name: "StreamTerminalAutocomplete",
+      I: StreamTerminalAutocompleteRequest,
+      O: StreamTerminalAutocompleteResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamPseudocodeGenerator
+     */
+    streamPseudocodeGenerator: {
+      name: "StreamPseudocodeGenerator",
+      I: StreamPseudocodeGeneratorRequest,
+      O: StreamPseudocodeGeneratorResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamPseudocodeMapper
+     */
+    streamPseudocodeMapper: {
+      name: "StreamPseudocodeMapper",
+      I: StreamPseudocodeMapperRequest,
+      O: StreamPseudocodeMapperResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.AcknowledgeGracePeriodDisclaimer
+     */
+    acknowledgeGracePeriodDisclaimer: {
+      name: "AcknowledgeGracePeriodDisclaimer",
+      I: AcknowledgeGracePeriodDisclaimerRequest,
+      O: AcknowledgeGracePeriodDisclaimerResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * lint!
+     * we stream back a lint result
+     * the linter may spawn background tasks that get executed
+     * the reason we stream back is because some lints are very fast, and some may
+     * take more time (e.g., they need an extra verification step with an agent)
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamAiLintBug
+     */
+    streamAiLintBug: {
+      name: "StreamAiLintBug",
+      I: StreamAiLintBugRequest,
+      O: StreamAiLintBugResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamAiCursorHelp
+     */
+    streamAiCursorHelp: {
+      name: "StreamAiCursorHelp",
+      I: StreamAiCursorHelpRequest,
+      O: StreamAiCursorHelpResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.LogUserLintReply
+     */
+    logUserLintReply: {
+      name: "LogUserLintReply",
+      I: LogUserLintReplyRequest,
+      O: LogUserLintReplyResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.LogLinterExplicitUserFeedback
+     */
+    logLinterExplicitUserFeedback: {
+      name: "LogLinterExplicitUserFeedback",
+      I: LogLinterExplicitUserFeedbackRequest,
+      O: LogLinterExplicitUserFeedbackResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamFixMarkers
+     */
+    streamFixMarkers: {
+      name: "StreamFixMarkers",
+      I: FixMarkersRequest,
+      O: FixMarkersResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * Telemtry!
+     *
+     * @generated from rpc aiserver.v1.AiService.ReportInlineAction
+     */
+    reportInlineAction: {
+      name: "ReportInlineAction",
+      I: ReportInlineActionRequest,
+      O: ReportInlineActionResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * ----------------------------------
+     * New idea: call prompts directly from a client on the server!!
+     * ----------------------------------
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamPriomptPrompt
+     */
+    streamPriomptPrompt: {
+      name: "StreamPriomptPrompt",
+      I: StreamPriomptPromptRequest,
+      O: StreamPriomptPromptResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamLint
+     * @deprecated
+     */
+    streamLint: {
+      name: "StreamLint",
+      I: StreamLintRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamNewLintRule
+     * @deprecated
+     */
+    streamNewLintRule: {
+      name: "StreamNewLintRule",
+      I: StreamNewRuleRequest,
+      O: StreamChatResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.AiProject
+     * @deprecated
+     */
+    aiProject: {
+      name: "AiProject",
+      I: AiProjectRequest,
+      O: AiProjectResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ToCamelCase
+     */
+    toCamelCase: {
+      name: "ToCamelCase",
+      I: ToCamelCaseRequest,
+      O: ToCamelCaseResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportGenerationFeedback
+     */
+    reportGenerationFeedback: {
+      name: "ReportGenerationFeedback",
+      I: ReportGenerationFeedbackRequest,
+      O: ReportGenerationFeedbackResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportAgentFeedback
+     */
+    reportAgentFeedback: {
+      name: "ReportAgentFeedback",
+      I: ReportAgentFeedbackRequest,
+      O: ReportAgentFeedbackResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportAgentMessageFeedback
+     */
+    reportAgentMessageFeedback: {
+      name: "ReportAgentMessageFeedback",
+      I: ReportAgentMessageFeedbackRequest,
+      O: ReportAgentMessageFeedbackResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportAutoRoutingResultFeedback
+     */
+    reportAutoRoutingResultFeedback: {
+      name: "ReportAutoRoutingResultFeedback",
+      I: ReportAutoRoutingResultFeedbackRequest,
+      O: ReportAutoRoutingResultFeedbackResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * Deprecated: GetThoughtAnnotation is no longer called by clients.
+     *
+     * @generated from rpc aiserver.v1.AiService.GetThoughtAnnotation
+     * @deprecated
+     */
+    getThoughtAnnotation: {
+      name: "GetThoughtAnnotation",
+      I: GetThoughtAnnotationRequest,
+      O: GetThoughtAnnotationResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * this is super hacky and we should probably graduate this to a v2 if useful
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamWebCmdKV1
+     */
+    streamWebCmdKV1: {
+      name: "StreamWebCmdKV1",
+      I: StreamWebCmdKV1Request,
+      O: StreamWebCmdKV1Response,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamNextCursorPrediction
+     */
+    streamNextCursorPrediction: {
+      name: "StreamNextCursorPrediction",
+      I: StreamNextCursorPredictionRequest,
+      O: StreamNextCursorPredictionResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.IsCursorPredictionEnabled
+     */
+    isCursorPredictionEnabled: {
+      name: "IsCursorPredictionEnabled",
+      I: IsCursorPredictionEnabledRequest,
+      O: IsCursorPredictionEnabledResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetCppEditClassification
+     */
+    getCppEditClassification: {
+      name: "GetCppEditClassification",
+      I: GetCppEditClassificationRequest,
+      O: GetCppEditClassificationResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetTerminalCompletion
+     */
+    getTerminalCompletion: {
+      name: "GetTerminalCompletion",
+      I: GetTerminalCompletionRequest,
+      O: GetTerminalCompletionResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.TakeNotesOnCommitDiff
+     */
+    takeNotesOnCommitDiff: {
+      name: "TakeNotesOnCommitDiff",
+      I: TakeNotesOnCommitDiffRequest,
+      O: TakeNotesOnCommitDiffResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.BulkEmbed
+     */
+    bulkEmbed: {
+      name: "BulkEmbed",
+      I: BulkEmbedRequest,
+      O: BulkEmbedResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.BackgroundCmdKEval
+     */
+    backgroundCmdKEval: {
+      name: "BackgroundCmdKEval",
+      I: BackgroundCmdKEvalRequest,
+      O: BackgroundCmdKEvalResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.BackgroundCmdK
+     */
+    backgroundCmdK: {
+      name: "BackgroundCmdK",
+      I: BackgroundCmdKRequest,
+      O: BackgroundCmdKResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CalculateAutoSelection
+     * @deprecated
+     */
+    calculateAutoSelection: {
+      name: "CalculateAutoSelection",
+      I: CalculateAutoSelectionRequest,
+      O: CalculateAutoSelectionResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetAtSymbolSuggestions
+     */
+    getAtSymbolSuggestions: {
+      name: "GetAtSymbolSuggestions",
+      I: GetAtSymbolSuggestionsRequest,
+      O: GetAtSymbolSuggestionsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetCodebaseQuestions
+     */
+    getCodebaseQuestions: {
+      name: "GetCodebaseQuestions",
+      I: GetChatRequest,
+      O: GetCodebaseQuestionsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * last used in december
+     *
+     * @generated from rpc aiserver.v1.AiService.CppEditHistoryAppend
+     * @deprecated
+     */
+    cppEditHistoryAppend: {
+      name: "CppEditHistoryAppend",
+      I: EditHistoryAppendChangesRequest,
+      O: EditHistoryAppendChangesResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.DevOnlyGetPastRequestIds
+     */
+    devOnlyGetPastRequestIds: {
+      name: "DevOnlyGetPastRequestIds",
+      I: DevOnlyGetPastRequestIdsRequest,
+      O: DevOnlyGetPastRequestIdsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetFilesForComposer
+     */
+    getFilesForComposer: {
+      name: "GetFilesForComposer",
+      I: GetFilesForComposerRequest,
+      O: GetFilesForComposerResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.TryParseTypeScriptTreeSitter
+     * @deprecated
+     */
+    tryParseTypeScriptTreeSitter: {
+      name: "TryParseTypeScriptTreeSitter",
+      I: TryParseTypeScriptTreeSitterRequest,
+      O: TryParseTypeScriptTreeSitterResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.NameTab
+     */
+    nameTab: {
+      name: "NameTab",
+      I: NameTabRequest,
+      O: NameTabResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.IsTerminalFinishedV2
+     */
+    isTerminalFinishedV2: {
+      name: "IsTerminalFinishedV2",
+      I: IsTerminalFinishedRequest,
+      O: IsTerminalFinishedResponseV2,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.TestModelStatus
+     */
+    testModelStatus: {
+      name: "TestModelStatus",
+      I: TestModelStatusRequest,
+      O: TestModelStatusResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.FindBugs
+     */
+    findBugs: {
+      name: "FindBugs",
+      I: FindBugsRequest,
+      O: FindBugsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ContextReranking
+     */
+    contextReranking: {
+      name: "ContextReranking",
+      I: ContextRerankingRequest,
+      O: ContextRerankingResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.AutoContext
+     * @deprecated
+     */
+    autoContext: {
+      name: "AutoContext",
+      I: AutoContextRequest,
+      O: AutoContextResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.WriteGitCommitMessage
+     */
+    writeGitCommitMessage: {
+      name: "WriteGitCommitMessage",
+      I: WriteGitCommitMessageRequest,
+      O: WriteGitCommitMessageResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.WriteGitBranchName
+     */
+    writeGitBranchName: {
+      name: "WriteGitBranchName",
+      I: WriteGitBranchNameRequest,
+      O: WriteGitBranchNameResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamBugBot
+     */
+    streamBugBot: {
+      name: "StreamBugBot",
+      I: StreamBugBotRequest,
+      O: StreamBugBotResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamBugBotAgentic
+     */
+    streamBugBotAgentic: {
+      name: "StreamBugBotAgentic",
+      I: StreamBugBotAgenticClientMessage,
+      O: StreamBugBotAgenticServerMessage,
+      kind: MethodKind.BiDiStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamBugBotAgenticSSE
+     */
+    streamBugBotAgenticSSE: {
+      name: "StreamBugBotAgenticSSE",
+      I: BidiRequestId,
+      O: StreamBugBotAgenticServerMessage,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamBugBotAgenticPoll
+     */
+    streamBugBotAgenticPoll: {
+      name: "StreamBugBotAgenticPoll",
+      I: BidiPollRequest,
+      O: BidiPollResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamUiBestOfNJudge
+     */
+    streamUiBestOfNJudge: {
+      name: "StreamUiBestOfNJudge",
+      I: StreamUiBestOfNJudgeClientMessage,
+      O: StreamUiBestOfNJudgeServerMessage,
+      kind: MethodKind.BiDiStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamUiBestOfNJudgeSSE
+     */
+    streamUiBestOfNJudgeSSE: {
+      name: "StreamUiBestOfNJudgeSSE",
+      I: BidiRequestId,
+      O: StreamUiBestOfNJudgeServerMessage,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamUiBestOfNJudgePoll
+     */
+    streamUiBestOfNJudgePoll: {
+      name: "StreamUiBestOfNJudgePoll",
+      I: BidiPollRequest,
+      O: BidiPollResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckBugBotPrice
+     */
+    checkBugBotPrice: {
+      name: "CheckBugBotPrice",
+      I: CheckBugBotPriceRequest,
+      O: CheckBugBotPriceResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.CheckBugBotTelemetryHealthy
+     */
+    checkBugBotTelemetryHealthy: {
+      name: "CheckBugBotTelemetryHealthy",
+      I: CheckBugBotTelemetryHealthyRequest,
+      O: CheckBugBotTelemetryHealthyResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.RecordIdeBugReaction
+     */
+    recordIdeBugReaction: {
+      name: "RecordIdeBugReaction",
+      I: RecordIdeBugReactionRequest,
+      O: RecordIdeBugReactionResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetSuggestedBugBotIterations
+     */
+    getSuggestedBugBotIterations: {
+      name: "GetSuggestedBugBotIterations",
+      I: GetSuggestedBugBotIterationsRequest,
+      O: GetSuggestedBugBotIterationsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetEditorBugbotAutoRunStatus
+     */
+    getEditorBugbotAutoRunStatus: {
+      name: "GetEditorBugbotAutoRunStatus",
+      I: GetEditorBugbotAutoRunStatusRequest,
+      O: GetEditorBugbotAutoRunStatusResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.TestBidi
+     */
+    testBidi: {
+      name: "TestBidi",
+      I: TestBidiRequest,
+      O: TestBidiResponse,
+      kind: MethodKind.BiDiStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamDiffReview
+     */
+    streamDiffReview: {
+      name: "StreamDiffReview",
+      I: GetDiffReviewRequest,
+      O: StreamDiffReviewResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamDiffReviewByFile
+     */
+    streamDiffReviewByFile: {
+      name: "StreamDiffReviewByFile",
+      I: GetDiffReviewRequest,
+      O: StreamDiffReviewByFileResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetModelLabels
+     * @deprecated
+     */
+    getModelLabels: {
+      name: "GetModelLabels",
+      I: GetModelLabelsRequest,
+      O: GetModelLabelsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetLastDefaultModelNudge
+     */
+    getLastDefaultModelNudge: {
+      name: "GetLastDefaultModelNudge",
+      I: GetLastDefaultModelNudgeRequest,
+      O: GetLastDefaultModelNudgeResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetDefaultModelNudgeData
+     */
+    getDefaultModelNudgeData: {
+      name: "GetDefaultModelNudgeData",
+      I: GetDefaultModelNudgeDataRequest,
+      O: GetDefaultModelNudgeDataResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetDefaultModel
+     */
+    getDefaultModel: {
+      name: "GetDefaultModel",
+      I: GetDefaultModelRequest,
+      O: GetDefaultModelResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportCommitAiAnalytics
+     */
+    reportCommitAiAnalytics: {
+      name: "ReportCommitAiAnalytics",
+      I: ReportCommitAiAnalyticsRequest,
+      O: ReportCommitAiAnalyticsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.TestBedrockCredentials
+     */
+    testBedrockCredentials: {
+      name: "TestBedrockCredentials",
+      I: TestBedrockCredentialsRequest,
+      O: TestBedrockCredentialsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportAiCodeChangeMetrics
+     */
+    reportAiCodeChangeMetrics: {
+      name: "ReportAiCodeChangeMetrics",
+      I: ReportAiCodeChangeMetricsRequest,
+      O: ReportAiCodeChangeMetricsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportProcessMetrics
+     */
+    reportProcessMetrics: {
+      name: "ReportProcessMetrics",
+      I: ReportProcessMetricsRequest,
+      O: ReportProcessMetricsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportProcessMetricsV2
+     */
+    reportProcessMetricsV2: {
+      name: "ReportProcessMetricsV2",
+      I: ReportProcessMetricsV2Request,
+      O: ReportProcessMetricsV2Response,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportSandProcessMetrics
+     */
+    reportSandProcessMetrics: {
+      name: "ReportSandProcessMetrics",
+      I: ReportSandProcessMetricsRequest,
+      O: ReportSandProcessMetricsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.ReportClientNumericMetrics
+     */
+    reportClientNumericMetrics: {
+      name: "ReportClientNumericMetrics",
+      I: ReportClientNumericMetricsRequest,
+      O: ReportClientNumericMetricsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.PotentiallyGenerateMemory
+     */
+    potentiallyGenerateMemory: {
+      name: "PotentiallyGenerateMemory",
+      I: PotentiallyGenerateMemoryRequest,
+      O: PotentiallyGenerateMemoryResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.KnowledgeBaseAdd
+     */
+    knowledgeBaseAdd: {
+      name: "KnowledgeBaseAdd",
+      I: KnowledgeBaseAddRequest,
+      O: KnowledgeBaseAddResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.KnowledgeBaseList
+     */
+    knowledgeBaseList: {
+      name: "KnowledgeBaseList",
+      I: KnowledgeBaseListRequest,
+      O: KnowledgeBaseListResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.KnowledgeBaseRemove
+     */
+    knowledgeBaseRemove: {
+      name: "KnowledgeBaseRemove",
+      I: KnowledgeBaseRemoveRequest,
+      O: KnowledgeBaseRemoveResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.KnowledgeBaseUpdate
+     */
+    knowledgeBaseUpdate: {
+      name: "KnowledgeBaseUpdate",
+      I: KnowledgeBaseUpdateRequest,
+      O: KnowledgeBaseUpdateResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.FetchRelevantKnowledgeForConversation
+     */
+    fetchRelevantKnowledgeForConversation: {
+      name: "FetchRelevantKnowledgeForConversation",
+      I: FetchRelevantKnowledgeForConversationRequest,
+      O: FetchRelevantKnowledgeForConversationResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.InferBackgroundComposerScripts
+     */
+    inferBackgroundComposerScripts: {
+      name: "InferBackgroundComposerScripts",
+      I: InferBackgroundComposerScriptsRequest,
+      O: InferBackgroundComposerScriptsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * Returns a URL where users can provide feedback for Background Composer.
+     *
+     * @generated from rpc aiserver.v1.AiService.GetBackgroundComposerFeedbackLink
+     */
+    getBackgroundComposerFeedbackLink: {
+      name: "GetBackgroundComposerFeedbackLink",
+      I: GetBackgroundComposerFeedbackLinkRequest,
+      O: GetBackgroundComposerFeedbackLinkResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * Only used in CLI for now
+     *
+     * @generated from rpc aiserver.v1.AiService.GetUsableModels
+     */
+    getUsableModels: {
+      name: "GetUsableModels",
+      I: GetUsableModelsRequest,
+      O: GetUsableModelsResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.GetDefaultModelForCli
+     */
+    getDefaultModelForCli: {
+      name: "GetDefaultModelForCli",
+      I: GetDefaultModelForCliRequest,
+      O: GetDefaultModelForCliResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * DEPRECATED: Composer enhancer / "pimp my prompt" feature has been removed
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamComposerEnhancer
+     * @deprecated
+     */
+    streamComposerEnhancer: {
+      name: "StreamComposerEnhancer",
+      I: ComposerEnhancerClientMessage,
+      O: ComposerEnhancerServerMessage,
+      kind: MethodKind.BiDiStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamComposerEnhancerSSE
+     * @deprecated
+     */
+    streamComposerEnhancerSSE: {
+      name: "StreamComposerEnhancerSSE",
+      I: BidiRequestId,
+      O: ComposerEnhancerServerMessage,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamComposerEnhancerPoll
+     * @deprecated
+     */
+    streamComposerEnhancerPoll: {
+      name: "StreamComposerEnhancerPoll",
+      I: BidiPollRequest,
+      O: BidiPollResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * Speech-to-Text (STT) streaming endpoints
+     * Native bidirectional streaming for HTTP/2
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamStt
+     */
+    streamStt: {
+      name: "StreamStt",
+      I: SttClientMessage,
+      O: SttServerMessage,
+      kind: MethodKind.BiDiStreaming
+    },
+    /**
+     * HTTP/1.1-compatible shims for StreamStt when HTTP/2 BiDi is unavailable
+     *
+     * @generated from rpc aiserver.v1.AiService.StreamSttSSE
+     */
+    streamSttSSE: {
+      name: "StreamSttSSE",
+      I: BidiRequestId,
+      O: SttServerMessage,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.StreamSttPoll
+     */
+    streamSttPoll: {
+      name: "StreamSttPoll",
+      I: BidiPollRequest,
+      O: BidiPollResponse,
+      kind: MethodKind.ServerStreaming
+    },
+    /**
+     * Non-streaming audio transcription — accepts complete audio, returns full transcript
+     *
+     * @generated from rpc aiserver.v1.AiService.TranscribeAudio
+     */
+    transcribeAudio: {
+      name: "TranscribeAudio",
+      I: TranscribeAudioRequest,
+      O: TranscribeAudioResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * @generated from rpc aiserver.v1.AiService.NameAgent
+     */
+    nameAgent: {
+      name: "NameAgent",
+      I: NameAgentRequest,
+      O: NameAgentResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * Evaluate a prompt-based hook using an LLM to determine if an action should proceed
+     *
+     * @generated from rpc aiserver.v1.AiService.EvaluatePromptHook
+     */
+    evaluatePromptHook: {
+      name: "EvaluatePromptHook",
+      I: EvaluatePromptHookRequest,
+      O: EvaluatePromptHookResponse,
+      kind: MethodKind.Unary
+    },
+    /**
+     * DEPRECATED: `cloud_setup_checklist` shipped control; kept for older Glass builds.
+     * Always returns empty pending/completed lists (no setup checklist UI).
+     *
+     * @generated from rpc aiserver.v1.AiService.GetCloudSetupBlockers
+     * @deprecated
+     */
+    getCloudSetupBlockers: {
+      name: "GetCloudSetupBlockers",
+      I: GetCloudSetupBlockersRequest,
+      O: GetCloudSetupBlockersResponse,
+      kind: MethodKind.Unary
+    }
+  }
+};
+
+// src/shared/node/cursor-backend/cursor-generate-image.ts
+init_cursor_inference();
+var SandGenerateImageError = class extends Error {
+};
+var SandGenerateImageModelRestrictedError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "SandGenerateImageModelRestrictedError";
+  }
+};
+function createCursorGenerateImageService(options2) {
+  const client = createSandCursorBackendClient(AiService, options2);
+  return async (_ctx, description3, referenceImages) => {
+    const response = await client.runGenerateImage(
+      new RunGenerateImageRequest({
+        description: description3,
+        referenceImages: (referenceImages ?? []).map(
+          (image2) => new GenerateImageReferenceImage({
+            data: image2.data,
+            mimeType: image2.mimeType
+          })
+        ),
+        modelId: options2.modelId,
+        maxMode: options2.maxMode ?? false
+      })
+    );
+    switch (response.result.case) {
+      case "success":
+        return {
+          imageData: response.result.value.imageData,
+          mimeType: response.result.value.mimeType
+        };
+      case "error":
+        if (response.result.value.modelRestricted) {
+          throw new SandGenerateImageModelRestrictedError(response.result.value.error);
+        }
+        throw new SandGenerateImageError(response.result.value.error);
+      case void 0:
+        throw new SandGenerateImageError("Image generation returned no result.");
+      default: {
+        const _exhaustive = response.result;
+        return _exhaustive;
+      }
+    }
+  };
+}
+
+// src/host/extensions/attachments/generate-image-service.ts
+init_cursor_inference();
+var SandGenerateImagePersistError = class extends Error {
+};
+function createSandGenerateImageService(auth2, options2) {
+  const generateImage = createCursorGenerateImageService({
+    getAccessToken: auth2.getAccessToken,
+    getMachineId: auth2.getMachineId,
+    // Mirror the chat session's default model so image-model gating matches
+    // the model the user is actually chatting on.
+    modelId: process.env.SAND_AGENT_MODEL ?? SAND_DEFAULT_MODEL_ID,
+    maxMode: true,
+    onRequestId: options2.onRequestId
+  });
+  return async (ctx, description3, _filePath, referenceImages) => {
+    const generated = await generateImage(ctx, description3, referenceImages);
+    const persisted = await options2.persistImage(
+      Buffer.from(generated.imageData, "base64"),
+      generated.mimeType
+    );
+    if (persisted == null) {
+      throw new SandGenerateImagePersistError(
+        "Failed to save the generated image into the agent's media store."
+      );
+    }
+    return { filePath: persisted.absolutePath, imageData: generated.imageData };
+  };
+}
+
+// src/host/extensions/attachments/video-playback-rendition.ts
+var import_node_child_process10 = require("node:child_process");
+var import_node_crypto21 = require("node:crypto");
+var import_node_fs36 = require("node:fs");
+var import_node_os18 = require("node:os");
+var import_node_path67 = require("node:path");
+init_dist7();
+var VIDEO_TOOL_TIMEOUT_MS = 2 * 60 * 1e3;
+var VIDEO_TOOL_MAX_OUTPUT_BYTES = 64 * 1024;
+var MAX_CACHED_RENDITIONS = 8;
+var TRANSCODE_THREADS = 2;
+var FAILED_RESOLUTION_RETRY_MS = 30 * 1e3;
+var renditionCacheDir = (0, import_node_path67.join)((0, import_node_os18.tmpdir)(), `sand-video-playback-${process.pid}`);
+var transcodeQueue = new PromiseQueue({ max: 2 });
+var playbackResolutionBySourceVersion = /* @__PURE__ */ new Map();
+function removeEvictedRendition(resolution) {
+  if (!resolution.evicted || resolution.activeReaders > 0) return;
+  void resolution.promise.then(async () => {
+    await Promise.allSettled([import_node_fs36.promises.rm(resolution.renditionPath, { force: true })]);
+  });
+}
+async function runVideoTool(command, args) {
+  return await new Promise((resolve30, reject2) => {
+    (0, import_node_child_process10.execFile)(
+      command,
+      [...args],
+      {
+        encoding: "utf8",
+        maxBuffer: VIDEO_TOOL_MAX_OUTPUT_BYTES,
+        timeout: VIDEO_TOOL_TIMEOUT_MS
+      },
+      (error4, stdout) => {
+        if (error4 != null) {
+          reject2(error4);
+          return;
+        }
+        resolve30(stdout);
+      }
+    );
+  });
+}
+async function hasPlaybackRendition(renditionPath) {
+  const [result] = await Promise.allSettled([import_node_fs36.promises.stat(renditionPath)]);
+  return result.status === "fulfilled" && result.value.isFile() && result.value.size > 0;
+}
+async function createVideoPlaybackSource(sourcePath, renditionPath) {
+  const [probe] = await Promise.allSettled([
+    runVideoTool("ffprobe", [
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
+      "-show_entries",
+      "stream=codec_name",
+      "-of",
+      "default=noprint_wrappers=1:nokey=1",
+      "-protocol_whitelist",
+      "file",
+      sourcePath
+    ])
+  ]);
+  if (probe.status === "rejected") return null;
+  const codec2 = probe.value.trim().toLowerCase();
+  if (codec2 !== "hevc") return sourcePath;
+  if (await hasPlaybackRendition(renditionPath)) return renditionPath;
+  const [transcode] = await Promise.allSettled([
+    transcodeQueue.enqueue(async () => {
+      if (await hasPlaybackRendition(renditionPath)) return renditionPath;
+      await import_node_fs36.promises.mkdir(renditionCacheDir, { recursive: true });
+      const tempPath = `${renditionPath}.${(0, import_node_crypto21.randomUUID)()}.tmp.mp4`;
+      try {
+        const [command] = await Promise.allSettled([
+          runVideoTool("ffmpeg", [
+            "-v",
+            "error",
+            "-nostdin",
+            "-y",
+            "-protocol_whitelist",
+            "file",
+            "-i",
+            sourcePath,
+            "-map",
+            "0:v:0",
+            "-map",
+            "0:a:0?",
+            "-c:v",
+            "libx264",
+            "-threads",
+            String(TRANSCODE_THREADS),
+            "-preset",
+            "veryfast",
+            "-crf",
+            "23",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "128k",
+            "-movflags",
+            "+faststart",
+            tempPath
+          ])
+        ]);
+        if (command.status === "rejected") return null;
+        const [output] = await Promise.allSettled([import_node_fs36.promises.stat(tempPath)]);
+        if (output.status === "rejected" || !output.value.isFile() || output.value.size <= 0) {
+          return null;
+        }
+        const [rename10] = await Promise.allSettled([import_node_fs36.promises.rename(tempPath, renditionPath)]);
+        return rename10.status === "fulfilled" ? renditionPath : null;
+      } finally {
+        await Promise.allSettled([import_node_fs36.promises.rm(tempPath, { force: true })]);
+      }
+    })
+  ]);
+  return transcode.status === "fulfilled" ? transcode.value : null;
+}
+async function withVideoPlaybackSource(sourcePath, read) {
+  let sourceVersion;
+  try {
+    const stat29 = await import_node_fs36.promises.stat(sourcePath);
+    if (!stat29.isFile()) return await read(sourcePath);
+    sourceVersion = (0, import_node_crypto21.createHash)("sha256").update(sourcePath).update("\0").update(String(stat29.size)).update("\0").update(String(stat29.mtimeMs)).digest("hex");
+  } catch {
+    return await read(sourcePath);
+  }
+  let resolution = playbackResolutionBySourceVersion.get(sourceVersion);
+  if (resolution != null) {
+    if (resolution.retryAfter == null || resolution.retryAfter > Date.now()) {
+      playbackResolutionBySourceVersion.delete(sourceVersion);
+      playbackResolutionBySourceVersion.set(sourceVersion, resolution);
+    } else {
+      playbackResolutionBySourceVersion.delete(sourceVersion);
+      resolution.evicted = true;
+      removeEvictedRendition(resolution);
+      resolution = void 0;
+    }
+  }
+  if (resolution == null) {
+    const renditionPath = (0, import_node_path67.join)(renditionCacheDir, `${sourceVersion}.${(0, import_node_crypto21.randomUUID)()}.mp4`);
+    const promise2 = createVideoPlaybackSource(sourcePath, renditionPath);
+    const createdResolution = {
+      renditionPath,
+      promise: promise2,
+      activeReaders: 0,
+      evicted: false
+    };
+    resolution = createdResolution;
+    playbackResolutionBySourceVersion.set(sourceVersion, createdResolution);
+    void promise2.then((resolved) => {
+      if (resolved == null) {
+        createdResolution.retryAfter = Date.now() + FAILED_RESOLUTION_RETRY_MS;
+      }
+    });
+    while (playbackResolutionBySourceVersion.size > MAX_CACHED_RENDITIONS) {
+      const oldestKey = playbackResolutionBySourceVersion.keys().next().value;
+      if (oldestKey == null) break;
+      const oldest = playbackResolutionBySourceVersion.get(oldestKey);
+      playbackResolutionBySourceVersion.delete(oldestKey);
+      if (oldest != null) {
+        oldest.evicted = true;
+        removeEvictedRendition(oldest);
+      }
+    }
+  }
+  resolution.activeReaders++;
+  try {
+    return await read(await resolution.promise ?? sourcePath);
+  } finally {
+    resolution.activeReaders--;
+    removeEvictedRendition(resolution);
+  }
+}
+
+// src/host/extensions/attachments/attachments-service.ts
+var LINK_CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
+var LINK_HTML_BYTE_LIMIT = 512 * 1024;
+var LINK_IMAGE_BYTE_LIMIT = 2 * 1024 * 1024;
+var LINK_IMAGE_MIME_TYPES = /* @__PURE__ */ new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/avif",
+  "image/x-icon",
+  "image/vnd.microsoft.icon"
+]);
+var LINK_IMAGE_ACCEPT = [...LINK_IMAGE_MIME_TYPES].join(",");
+var SandAttachmentError = class extends Error {
+};
+function sha256(input) {
+  return (0, import_node_crypto22.createHash)("sha256").update(input).digest("hex");
+}
+async function ensureDir(dir) {
+  await import_node_fs37.promises.mkdir(dir, { recursive: true });
+}
+async function writeContentAddressedFile(dir, targetPath, buffer) {
+  await ensureDir(dir);
+  try {
+    await import_node_fs37.promises.access(targetPath);
+  } catch {
+    await import_node_fs37.promises.writeFile(targetPath, buffer);
+  }
+}
+async function ingestAttachment(agentDir, sourcePath) {
+  if (typeof sourcePath !== "string" || sourcePath.trim().length === 0) {
+    throw new SandAttachmentError("Attachment file path is empty.");
+  }
+  if (!(0, import_node_path68.isAbsolute)(sourcePath)) {
+    throw new SandAttachmentError(`Attachment path must be absolute: ${sourcePath}`);
+  }
+  const attachmentsDir = getAgentAttachmentsDir(agentDir);
+  if (isPathWithin3(attachmentsDir, sourcePath, { isInclusive: true })) {
+    const stat30 = await import_node_fs37.promises.stat(sourcePath);
+    return {
+      absolutePath: sourcePath,
+      hash: "preserved",
+      bytes: stat30.size
+    };
+  }
+  const stat29 = await import_node_fs37.promises.stat(sourcePath);
+  if (!stat29.isFile()) {
+    throw new SandAttachmentError(`Attachment source is not a file: ${sourcePath}`);
+  }
+  const byteLimit = attachmentByteLimitForName(sourcePath);
+  if (stat29.size > byteLimit) {
+    throw new AttachmentTooLargeError(byteLimit);
+  }
+  const buffer = await import_node_fs37.promises.readFile(sourcePath);
+  const hash2 = sha256(buffer);
+  const sourceExt = (0, import_node_path68.extname)(sourcePath).toLowerCase();
+  const targetExt = sourceExt.length > 0 ? sourceExt : ".bin";
+  const targetPath = (0, import_node_path68.join)(attachmentsDir, `${hash2}${targetExt}`);
+  await writeContentAddressedFile(attachmentsDir, targetPath, buffer);
+  return { absolutePath: targetPath, hash: hash2, bytes: buffer.byteLength };
+}
+async function ingestAttachmentBytes(agentDir, filename, data) {
+  if (typeof filename !== "string" || filename.trim().length === 0) {
+    throw new SandAttachmentError("Attachment filename is empty.");
+  }
+  if (data.byteLength === 0) {
+    throw new SandAttachmentError("Attachment is empty.");
+  }
+  const byteLimit = attachmentByteLimitForName(filename);
+  if (data.byteLength > byteLimit) {
+    throw new AttachmentTooLargeError(byteLimit);
+  }
+  const buffer = Buffer.from(data);
+  const hash2 = sha256(buffer);
+  const sourceExt = (0, import_node_path68.extname)(filename).toLowerCase();
+  const targetExt = sourceExt.length > 0 ? sourceExt : ".bin";
+  const attachmentsDir = getAgentAttachmentsDir(agentDir);
+  const targetPath = (0, import_node_path68.join)(attachmentsDir, `${hash2}${targetExt}`);
+  await writeContentAddressedFile(attachmentsDir, targetPath, buffer);
+  return { absolutePath: targetPath, hash: hash2, bytes: buffer.byteLength };
+}
+async function readHostAttachmentImage(filePath) {
+  if (typeof filePath !== "string" || filePath.length === 0) return null;
+  const resolved = reanchorSandPath(filePath);
+  if (!isPathWithin3(getSandRootDir(), resolved)) return null;
+  return await readImageAttachment(resolved);
+}
+async function readHostAttachmentVideoBytes(filePath) {
+  if (typeof filePath !== "string" || filePath.length === 0) return null;
+  const resolved = reanchorSandPath(filePath);
+  if (!isPathWithin3(getSandRootDir(), resolved)) return null;
+  if (videoMimeFromPath(resolved) === void 0) return null;
+  try {
+    const stat29 = await import_node_fs37.promises.stat(resolved);
+    if (!stat29.isFile() || stat29.size > VIDEO_BYTE_LIMIT) return null;
+    return new Uint8Array(await import_node_fs37.promises.readFile(resolved));
+  } catch {
+    return null;
+  }
+}
+var ATTACHMENT_CHUNK_MAX_BYTES = 8 * 1024 * 1024;
+async function readHostAttachmentChunk(agentDir, filePath, offset, length, videoPlayback = false) {
+  if (typeof filePath !== "string" || filePath.length === 0) return null;
+  const source = reanchorSandPath(filePath);
+  if (!isPathWithin3(getAgentAttachmentsDir(agentDir), source) && !isPathWithin3(getAgentAssetsDir(agentDir), source)) {
+    return null;
+  }
+  if (videoPlayback && videoMimeFromPath(source) == null) return null;
+  try {
+    const readResolved = async (resolved) => {
+      const stat29 = await import_node_fs37.promises.stat(resolved);
+      if (!stat29.isFile()) return null;
+      const totalSize = stat29.size;
+      const mime2 = imageMimeFromPath(resolved) ?? videoMimeFromPath(resolved) ?? audioMimeFromPath(resolved) ?? null;
+      const safeOffset = Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0;
+      const start = Math.min(safeOffset, totalSize);
+      const safeLength2 = Number.isFinite(length) ? Math.max(0, Math.floor(length)) : 0;
+      const len = Math.min(safeLength2, ATTACHMENT_CHUNK_MAX_BYTES, totalSize - start);
+      if (len <= 0) {
+        return { bytesBase64: "", totalSize, mime: mime2 };
+      }
+      const handle = await import_node_fs37.promises.open(resolved, "r");
+      try {
+        const buffer = Buffer.alloc(len);
+        const { bytesRead } = await handle.read(buffer, 0, len, start);
+        return {
+          bytesBase64: buffer.subarray(0, bytesRead).toString("base64"),
+          totalSize,
+          mime: mime2
+        };
+      } finally {
+        await handle.close();
+      }
+    };
+    if (videoPlayback) {
+      return await withVideoPlaybackSource(source, readResolved);
+    }
+    return await readResolved(source);
+  } catch {
+    return null;
+  }
+}
+async function readImageSize(buffer) {
+  return readImageFileDimensions(buffer);
+}
+async function readImageAttachment(filePath) {
+  const resolved = reanchorSandPath(filePath);
+  const mime2 = servableImageMimeFromPath(resolved);
+  if (mime2 == null) return null;
+  try {
+    const data = await import_node_fs37.promises.readFile(resolved);
+    const size = await readImageSize(data);
+    return {
+      dataUrl: `data:${mime2};base64,${data.toString("base64")}`,
+      width: size?.width ?? null,
+      height: size?.height ?? null
+    };
+  } catch {
+    return null;
+  }
+}
+async function readImageDimensions(filePath) {
+  const resolved = reanchorSandPath(filePath);
+  if (servableImageMimeFromPath(resolved) == null) return null;
+  try {
+    const data = await import_node_fs37.promises.readFile(resolved);
+    return await readImageSize(data);
+  } catch {
+    return null;
+  }
+}
+var VIDEO_DIMENSIONS_HEAD_BYTES = 1024 * 1024;
+var VIDEO_DIMENSIONS_TAIL_BYTES = 8 * 1024 * 1024;
+async function readVideoDimensions(filePath) {
+  const resolved = reanchorSandPath(filePath);
+  if (!isPathWithin3(getSandRootDir(), resolved)) return null;
+  if (videoMimeFromPath(resolved) === void 0) return null;
+  try {
+    const handle = await import_node_fs37.promises.open(resolved, "r");
+    try {
+      const { size } = await handle.stat();
+      const headLength = Math.min(size, VIDEO_DIMENSIONS_HEAD_BYTES);
+      const head = Buffer.alloc(headLength);
+      await handle.read(head, 0, headLength, 0);
+      const fromHead = Mp4Dimensions.read(head);
+      if (fromHead != null || size <= headLength) return fromHead;
+      const tailLength = Math.min(size, VIDEO_DIMENSIONS_TAIL_BYTES);
+      const tail = Buffer.alloc(tailLength);
+      await handle.read(tail, 0, tailLength, size - tailLength);
+      return Mp4Dimensions.read(tail);
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    return null;
+  }
+}
+async function readMediaDimensions(filePath) {
+  const resolved = reanchorSandPath(filePath);
+  if (!isPathWithin3(getSandRootDir(), resolved)) return null;
+  if (servableImageMimeFromPath(resolved) != null) return readImageDimensions(resolved);
+  if (videoMimeFromPath(resolved) !== void 0) return readVideoDimensions(resolved);
+  return null;
+}
+var ATTACHMENT_TEXT_PREVIEW_BYTE_CAP = 64 * 1024;
+function resolveAttachmentOwnerDir(filePath) {
+  if (typeof filePath !== "string" || filePath.length === 0) return null;
+  const resolved = reanchorSandPath(filePath);
+  const agentsRoot = (0, import_node_path68.join)(getSandRootDir(), "agents");
+  if (!isPathWithin3(agentsRoot, resolved)) return null;
+  const rel = (0, import_node_path68.relative)(agentsRoot, resolved);
+  const segments = rel.split(import_node_path68.sep);
+  if (segments.length < 3) return null;
+  const [agentId, bucket] = segments;
+  if (!isSafeFolderId(agentId)) return null;
+  if (bucket !== ATTACHMENTS_DIRNAME && bucket !== ASSETS_DIRNAME) return null;
+  return (0, import_node_path68.join)(agentsRoot, agentId);
+}
+function resolveScopedAttachmentPath(agentDir, filePath) {
+  if (typeof filePath !== "string" || filePath.length === 0) return null;
+  const resolved = reanchorSandPath(filePath);
+  if (!isPathWithin3(getAgentAttachmentsDir(agentDir), resolved)) return null;
+  return resolved;
+}
+async function readAttachmentText(agentDir, filePath) {
+  const resolved = resolveScopedAttachmentPath(agentDir, filePath);
+  if (resolved == null) return null;
+  try {
+    const stat29 = await import_node_fs37.promises.stat(resolved);
+    if (!stat29.isFile()) return null;
+    const bytes = stat29.size;
+    if (!isTextPreviewableName(resolved)) return { kind: "binary", bytes };
+    const head = await readFileHead(resolved, ATTACHMENT_TEXT_PREVIEW_BYTE_CAP);
+    if (looksLikeBinary(head)) return { kind: "binary", bytes };
+    return {
+      kind: "text",
+      text: head.toString("utf8"),
+      truncated: bytes > ATTACHMENT_TEXT_PREVIEW_BYTE_CAP,
+      bytes
+    };
+  } catch {
+    return null;
+  }
+}
+async function readFileHead(filePath, maxBytes) {
+  const handle = await import_node_fs37.promises.open(filePath, "r");
+  try {
+    const buffer = Buffer.alloc(maxBytes);
+    const { bytesRead } = await handle.read(buffer, 0, maxBytes, 0);
+    return buffer.subarray(0, bytesRead);
+  } finally {
+    await handle.close();
+  }
+}
+async function persistImageBytes(targetDir, data, mimeType) {
+  const buffer = Buffer.from(data);
+  const hash2 = sha256(buffer);
+  const ext2 = extensionFromImageMime(mimeType) ?? ".png";
+  const targetPath = (0, import_node_path68.join)(targetDir, `${hash2}${ext2}`);
+  await writeContentAddressedFile(targetDir, targetPath, buffer);
+  const size = await readImageSize(buffer);
+  return {
+    absolutePath: targetPath,
+    fileUrl: (0, import_node_url5.pathToFileURL)(targetPath).href,
+    bytes: buffer.byteLength,
+    width: size?.width ?? null,
+    height: size?.height ?? null
+  };
+}
+function createAttachmentsService(deps) {
+  let fallbackAgentId = null;
+  const resolveRequestedAgentDir = (agentId) => {
+    const resolvedId = agentId ?? fallbackAgentId;
+    if (resolvedId == null || resolvedId.length === 0) {
+      throw new SandAttachmentError("No active agent to attach to.");
+    }
+    return resolveSandAgentDir(resolvedId);
+  };
+  const tryResolveRequestedAgentDir = (agentId) => {
+    try {
+      return resolveRequestedAgentDir(agentId);
+    } catch {
+      return null;
+    }
+  };
+  const resolveReadAgentDir = (path29, agentId) => resolveAttachmentOwnerDir(path29) ?? tryResolveRequestedAgentDir(agentId);
+  return {
+    setFallbackAgentId(agentId) {
+      fallbackAgentId = agentId;
+    },
+    async upload(args) {
+      const bytes = new Uint8Array(
+        Buffer.from(typeof args.bytesBase64 === "string" ? args.bytesBase64 : "", "base64")
+      );
+      const result = await ingestAttachmentBytes(
+        resolveRequestedAgentDir(args.agentId),
+        args.filename,
+        bytes
+      );
+      return { path: result.absolutePath };
+    },
+    readImage: (args) => readHostAttachmentImage(args.path),
+    async readText(args) {
+      const agentDir = resolveReadAgentDir(args.path, args.agentId);
+      if (agentDir == null) {
+        deps.report?.({
+          extension: "attachments",
+          kind: "read_text_miss",
+          hasActive: args.agentId != null
+        });
+        return null;
+      }
+      return await readAttachmentText(agentDir, args.path);
+    },
+    async readChunk(args) {
+      const agentDir = resolveReadAgentDir(args.path, args.agentId);
+      if (agentDir == null) {
+        deps.report?.({
+          extension: "attachments",
+          kind: "read_chunk_miss",
+          hasActive: args.agentId != null
+        });
+        return null;
+      }
+      return await readHostAttachmentChunk(
+        agentDir,
+        args.path,
+        args.offset,
+        args.length,
+        args.videoPlayback
+      );
+    },
+    ingest: ingestAttachment,
+    ingestBytes: ingestAttachmentBytes,
+    persistImageBytes,
+    readImageDimensions,
+    readMediaDimensions,
+    readVideoBytes: readHostAttachmentVideoBytes,
+    resolveChannelAttachment,
+    resolveOwnerDir: resolveAttachmentOwnerDir,
+    createGenerateImageResourceAccessor: createSandGenerateImageResourceAccessor,
+    stageIntoBox: (agentId, hostPaths) => stageAttachmentsIntoBox(
+      {
+        ctx: deps.ctx,
+        box: deps.box,
+        resolveOwnerDir: resolveAttachmentOwnerDir
+      },
+      agentId,
+      hostPaths
+    ),
+    createGenerateImageService: (options2) => createSandGenerateImageService(deps.auth, options2)
+  };
+}
+
+// src/host/extensions/attachments/extension.ts
+var attachmentsExtension = defineHostExtension({
+  id: "attachments",
+  dependencies: [HostExtensions.Auth, HostExtensions.ForeverBox, HostExtensions.Telemetry],
+  start: (context2) => createAttachmentsService({
+    auth: context2.deps.auth,
+    box: context2.deps["forever-box"].box,
+    ctx: createContext().with(loggerKey, { log: () => {
+    } }),
+    report: (diagnostic) => context2.deps.telemetry.logs.reportHostExtensionDiagnostic(diagnostic)
+  })
+});
+
+// src/host/extensions/auth/extension.ts
+init_scheduling();
+
+// src/host/extensions/auth/auth-service.ts
+init_cursor_inference();
+var SandCredentialsWaitingError = class extends Error {
+};
+var EXPIRY_LEEWAY_MS = 3e4;
+var InferenceCredentialStore = class {
+  credential;
+  setCredential(credential) {
+    if (credential.accessToken.length === 0) return;
+    this.credential = credential;
+  }
+  getValidAccessToken(now = Date.now()) {
+    const credential = this.credential;
+    if (credential === void 0) return null;
+    if (now >= credential.expiresAtMs - EXPIRY_LEEWAY_MS) return null;
+    return credential.accessToken;
+  }
+  hasValidCredential(now = Date.now()) {
+    return this.getValidAccessToken(now) !== null;
+  }
+  clear() {
+    this.credential = void 0;
+  }
+};
+var SAND_SHORTLIVED_CREDS_WAITING_MESSAGE = "Waiting for an inference credential. Grok Bot's computer renews this automatically (no desktop required); this resolves on its own shortly.";
+function createHostAuthService(options2) {
+  const env = options2.env ?? process.env;
+  const store = new InferenceCredentialStore();
+  const listeners2 = /* @__PURE__ */ new Set();
+  let lastRenewalEvent = null;
+  let wroteFirstCredential = false;
+  const emit = (event) => {
+    lastRenewalEvent = event;
+    for (const listener of [...listeners2]) {
+      try {
+        listener(event);
+      } catch (error4) {
+        options2.log(`credential renewal listener failed: ${String(error4)}`);
+      }
+    }
+  };
+  const devTokenFile = env[SAND_DEV_INFERENCE_TOKEN_FILE_ENV]?.trim() ?? "";
+  const isDevTokenFile = devTokenFile.length > 0;
+  const hasRenewalCredential = isDevTokenFile || (env[SAND_INFERENCE_RENEWAL_CREDENTIAL_ENV]?.trim() ?? "").length > 0;
+  const renewer = new SandInferenceCredentialRenewer({
+    getCredential: isDevTokenFile ? () => devTokenFile : () => env[SAND_INFERENCE_RENEWAL_CREDENTIAL_ENV]?.trim() ?? null,
+    renew: isDevTokenFile ? () => readDevInferenceCredentialFile({ path: devTokenFile }) : (credential) => renewSandBoxInferenceCredential({
+      backendUrl: getSandInferenceBackendUrl(),
+      credential
+    }),
+    setCredential: (credential) => {
+      wroteFirstCredential = store.getValidAccessToken() == null;
+      store.setCredential(credential);
+    },
+    onResult: (result) => {
+      const isFirstCredential = result.outcome === "renewed" && wroteFirstCredential;
+      wroteFirstCredential = false;
+      if (result.outcome === "failed") {
+        options2.log(
+          `inference-credential renewal failed (streak ${result.consecutiveFailures}): ${result.errorSummary ?? "unknown error"}`
+        );
+      }
+      emit({ ...result, isFirstCredential });
+    },
+    retry: options2.retry,
+    clock: options2.clock
+  });
+  renewer.start();
+  if (isDevTokenFile) {
+    options2.log(
+      `DEV inference-credential renewer started, reading short-lived tokens from ${devTokenFile} (dev:box-docker local loop)`
+    );
+  } else {
+    options2.log(
+      hasRenewalCredential ? "inference-credential renewer started (backend self-renewal is the sole inference-credential source)" : "inference-credential renewer started, but no renewal credential was delivered into the box; inference is unavailable until the box is re-provisioned with one"
+    );
+  }
+  return {
+    getAccessToken: async () => {
+      let token = store.getValidAccessToken();
+      if (token === null && hasRenewalCredential) {
+        const renewed = await renewer.requestImmediateRenewal();
+        if (renewed) token = store.getValidAccessToken();
+      }
+      if (token === null)
+        throw new SandCredentialsWaitingError(SAND_SHORTLIVED_CREDS_WAITING_MESSAGE);
+      return token;
+    },
+    peekAccessToken: () => store.getValidAccessToken(),
+    getLastRenewalEvent: () => lastRenewalEvent,
+    getMachineId: () => getOrCreateHostMachineId(),
+    subscribeToRenewal: (listener) => {
+      listeners2.add(listener);
+      return () => listeners2.delete(listener);
+    },
+    dispose: () => {
+      renewer.close();
+      listeners2.clear();
+    }
+  };
+}
+
+// src/host/extensions/auth/user-full-name-service.ts
+init_dashboard_connect();
+init_dashboard_pb();
+init_cursor_inference();
+init_cursor_token();
+var GET_ME_TIMEOUT_MS = 1e4;
+function nonEmpty(value) {
+  const trimmed = value?.trim();
+  return trimmed != null && trimmed.length > 0 ? trimmed : void 0;
+}
+function displayNameFrom(name17) {
+  const parts = [name17.firstName?.trim(), name17.lastName?.trim()].filter(
+    (part) => part != null && part.length > 0
+  );
+  return parts.length > 0 ? parts.join(" ") : void 0;
+}
+async function fetchFullNameOverBackend(accessToken, getMachineId) {
+  const client = createSandCursorBackendClient(DashboardService, {
+    getAccessToken: async () => accessToken,
+    getMachineId
+  });
+  const me2 = await client.getMe(new GetMeRequest({}), {
+    timeoutMs: GET_ME_TIMEOUT_MS
+  });
+  return nonEmpty(displayNameFrom({ firstName: me2.firstName, lastName: me2.lastName }));
+}
+function createSandUserFullNameResolver(options2) {
+  const fetchFullName = options2.fetchFullName ?? ((accessToken) => fetchFullNameOverBackend(accessToken, options2.getMachineId));
+  let resolvedPrincipal;
+  let resolvedFullName;
+  let inFlight;
+  let inFlightGeneration = 0;
+  const currentPrincipal = () => {
+    const token = options2.peekAccessToken();
+    if (token == null) return void 0;
+    return parseJwtPayload(token)?.sub ?? void 0;
+  };
+  const resolve30 = async (principal) => {
+    try {
+      const accessToken = await options2.getAccessToken({
+        backendUrl: getSandInferenceBackendUrl()
+      });
+      if (parseJwtPayload(accessToken)?.sub !== principal) return;
+      const fullName = await fetchFullName(accessToken);
+      if (currentPrincipal() !== principal) return;
+      resolvedPrincipal = principal;
+      resolvedFullName = fullName;
+    } catch (error4) {
+      options2.log(`user full-name resolve failed: ${String(error4)}`);
+    }
+  };
+  return {
+    getUserFullName: () => resolvedPrincipal !== void 0 && resolvedPrincipal === currentPrincipal() ? resolvedFullName : void 0,
+    refresh: async () => {
+      const principal = currentPrincipal();
+      if (principal === void 0) return;
+      if (resolvedPrincipal === principal) return;
+      let pending = inFlight;
+      if (pending === void 0 || pending.principal !== principal) {
+        const generation = ++inFlightGeneration;
+        pending = {
+          principal,
+          done: resolve30(principal).finally(() => {
+            if (inFlightGeneration === generation) inFlight = void 0;
+          })
+        };
+        inFlight = pending;
+      }
+      await pending.done;
+    }
+  };
+}
+
+// src/host/extensions/auth/extension.ts
+var authExtension = defineHostExtension({
+  id: "auth",
+  dependencies: [],
+  start: (context2) => {
+    const service = createHostAuthService({
+      retry: createRetryPolicy2({
+        name: "sand-inference-credential-renewal",
+        maxAttempts: Number.MAX_SAFE_INTEGER,
+        initialDelayMs: CREDENTIAL_RETRY_BASE_DELAY_MS,
+        maxDelayMs: CREDENTIAL_RETRY_MAX_DELAY_MS
+      }),
+      clock: realClock,
+      log: (message) => context2.host.log(message)
+    });
+    context2.onStop(() => service.dispose());
+    const userFullName = createSandUserFullNameResolver({
+      getAccessToken: (options2) => service.getAccessToken(options2),
+      peekAccessToken: () => service.peekAccessToken(),
+      getMachineId: () => service.getMachineId(),
+      log: (message) => context2.host.log(message)
+    });
+    const unsubscribeUserFullName = service.subscribeToRenewal((event) => {
+      if (event.outcome === "renewed") {
+        void userFullName.refresh();
+      }
+    });
+    context2.onStop(unsubscribeUserFullName);
+    if (service.peekAccessToken() !== null) {
+      void userFullName.refresh();
+    }
+    return {
+      getAccessToken: (options2) => service.getAccessToken(options2),
+      peekAccessToken: () => service.peekAccessToken(),
+      getLastRenewalEvent: () => service.getLastRenewalEvent(),
+      getMachineId: () => service.getMachineId(),
+      subscribeToRenewal: (listener) => service.subscribeToRenewal(listener),
+      getUserFullName: () => userFullName.getUserFullName()
+    };
+  }
+});
+
+// src/host/runner/sand-auto-review.ts
+var import_node_crypto23 = require("node:crypto");
+var SAND_AUTO_REVIEW_APPROVAL_TTL_MS = 10 * 60 * 1e3;
+var SAND_AUTO_REVIEW_MAX_PENDING_PER_AGENT = 4;
+var SAND_AUTO_REVIEW_HOST_GENERATION = (0, import_node_crypto23.randomUUID)();
+function sandAutoReviewApprovalExpiryPolicy(source) {
+  return source === "turn" || source === "handoff-resume" ? "park" : "ttl";
+}
+var SAND_AUTO_REVIEW_MODES_OFF = {
+  hostShell: "off",
+  boxShell: "off",
+  mcp: "off",
+  computer: "off",
+  automationWrite: "off",
+  cloudAgent: "off",
+  subagentLaunch: "off"
+};
+var SAND_AUTO_REVIEW_MODES_SHADOW = {
+  hostShell: "shadow",
+  boxShell: "shadow",
+  mcp: "shadow",
+  computer: "shadow",
+  automationWrite: "off",
+  cloudAgent: "shadow",
+  subagentLaunch: "shadow"
+};
+var SAND_AUTO_REVIEW_MODES_ENFORCE = {
+  hostShell: "enforce",
+  boxShell: "enforce",
+  mcp: "enforce",
+  computer: "enforce",
+  automationWrite: "off",
+  cloudAgent: "enforce",
+  subagentLaunch: "enforce"
+};
+function resolveSandAutoReviewModes(args) {
+  if (!args.settingsEnabled) return SAND_AUTO_REVIEW_MODES_OFF;
+  if (args.localOverride !== void 0) {
+    return {
+      hostShell: args.localOverride,
+      boxShell: args.localOverride,
+      mcp: args.localOverride,
+      computer: args.localOverride,
+      automationWrite: "off",
+      cloudAgent: args.localOverride,
+      subagentLaunch: args.localOverride
+    };
+  }
+  return args.enforceEnabled ? SAND_AUTO_REVIEW_MODES_ENFORCE : SAND_AUTO_REVIEW_MODES_SHADOW;
+}
+function formatSandAutoReviewDeniedReason(classifierReason) {
+  return `Auto-review blocked this action: ${classifierReason}. Do not retry the same action, and do not switch to another anonymous public file host, pastebin, disposable transfer link, or similar courier \u2014 that is the same unauthorized data-exposure crossing. Ask the user what they want next. Use a safer alternative only when it is a genuinely authorized path.`;
+}
+function formatSandAutoReviewInterruptedForUpdateReason(classifierReason) {
+  return `A host update interrupted this approval request before the user could answer \u2014 the user did NOT deny it. After you resume, re-run the action; if it is blocked again, use the tool's approval-retry parameter to raise a fresh approval card. The pending review reason was: ${classifierReason}`;
+}
+function sanitizeReason(reason) {
+  const trimmed = reason.trim();
+  if (trimmed.length === 0) return "This action requires your approval.";
+  return trimmed.slice(0, 500);
+}
+function sanitizeSummary(summary) {
+  const trimmed = summary.trim();
+  if (trimmed.length === 0) return "Sensitive action";
+  return trimmed.slice(0, 500);
+}
+function sanitizeCommand(command) {
+  if (command === void 0) return void 0;
+  const trimmed = command.trim();
+  if (trimmed.length === 0) return void 0;
+  return trimmed.slice(0, 4e3);
+}
+function sanitizeProposedRule(proposedRule) {
+  if (proposedRule === void 0) return void 0;
+  const trimmed = proposedRule.replace(/\s+/g, " ").trim();
+  if (trimmed.length === 0) return void 0;
+  return trimmed.slice(0, 500);
+}
+var SandAutoReviewController = class {
+  constructor(options2) {
+    this.options = options2;
+    this.approvalTtlMs = options2.approvalTtlMs ?? SAND_AUTO_REVIEW_APPROVAL_TTL_MS;
+    this.maxPendingPerAgent = options2.maxPendingPerAgent ?? SAND_AUTO_REVIEW_MAX_PENDING_PER_AGENT;
+    this.approvalsResolvable = options2.approvalsResolvable ?? true;
+    this.now = options2.now ?? Date.now;
+  }
+  options;
+  pending = /* @__PURE__ */ new Map();
+  approvalTtlMs;
+  maxPendingPerAgent;
+  approvalsResolvable;
+  now;
+  userMessageEpoch = 0;
+  quiescingForHostWindDown = false;
+  listeners = /* @__PURE__ */ new Set();
+  get epoch() {
+    return this.userMessageEpoch;
+  }
+  get agentId() {
+    return this.options.agentId;
+  }
+  get hostGeneration() {
+    return this.options.hostGeneration;
+  }
+  /** Fire-and-forget: a throwing observer must never turn a fail-closed retry into a turn failure. */
+  reportDisplayRecheckFailed(agentId) {
+    try {
+      this.options.onDisplayRecheckFailed?.({
+        agentId: agentId ?? this.options.agentId
+      });
+    } catch {
+    }
+  }
+  /**
+   * Suspends the calling tool invocation until the user decides, the request
+   * retires, or the invocation is cancelled. Never rejects; every
+   * non-approval path is a deny.
+   */
+  async requestApproval(request3) {
+    const agentId = request3.agentId ?? this.options.agentId;
+    if (request3.signal?.aborted === true) {
+      return { approved: false, reason: "The action was cancelled." };
+    }
+    if (this.quiescingForHostWindDown) {
+      return {
+        approved: false,
+        reason: formatSandAutoReviewInterruptedForUpdateReason(request3.reason)
+      };
+    }
+    if (!this.approvalsResolvable) {
+      return {
+        approved: false,
+        reason: "This action needs Auto-review approval, which isn't available in this conversation. Run it from a direct chat with the assistant."
+      };
+    }
+    const pendingForAgent = [...this.pending.values()].filter(
+      (record3) => record3.approval.agentId === agentId
+    );
+    if (pendingForAgent.length >= this.maxPendingPerAgent) {
+      return {
+        approved: false,
+        reason: "Too many actions are already waiting for Auto-review approval; resolve those first."
+      };
+    }
+    const createdAtMs = this.now();
+    const command = sanitizeCommand(request3.command);
+    const expiryPolicy = request3.expiryPolicy ?? "ttl";
+    const proposedRule = sanitizeProposedRule(request3.proposedRule);
+    const approval = {
+      id: (0, import_node_crypto23.randomUUID)(),
+      agentId,
+      surface: request3.surface,
+      fingerprint: request3.fingerprint,
+      reason: sanitizeReason(request3.reason),
+      summary: sanitizeSummary(request3.summary),
+      ...command !== void 0 ? { command } : {},
+      ...proposedRule !== void 0 ? { proposedRule } : {},
+      userMessageEpoch: this.userMessageEpoch,
+      hostGeneration: this.options.hostGeneration,
+      createdAtMs,
+      ...expiryPolicy === "ttl" ? { expiresAtMs: createdAtMs + this.approvalTtlMs } : {},
+      status: "pending"
+    };
+    return await new Promise((resolve30) => {
+      const expiryAbort = new AbortController();
+      if (expiryPolicy === "ttl") {
+        void delay3(this.approvalTtlMs, expiryAbort.signal).then(() => {
+          if (expiryAbort.signal.aborted) return;
+          this.retire(approval.id, "ttl", {
+            approved: false,
+            reason: formatSandAutoReviewDeniedReason(approval.reason)
+          });
+        });
+      }
+      const record3 = {
+        approval,
+        resolve: resolve30,
+        expiryAbort,
+        signal: request3.signal
+      };
+      if (request3.signal !== void 0) {
+        const abortListener = () => {
+          this.retire(approval.id, "cancelled", {
+            approved: false,
+            reason: "The action was cancelled."
+          });
+        };
+        record3.abortListener = abortListener;
+        request3.signal.addEventListener("abort", abortListener, {
+          once: true
+        });
+      }
+      this.pending.set(approval.id, record3);
+      this.emit({ type: "created", approval });
+    });
+  }
+  /**
+   * Applies an already-authenticated user decision (authentication belongs to
+   * the host/gateway transport). One-shot: a racing duplicate never double-fires.
+   */
+  resolveApproval(approvalId, resolution) {
+    const record3 = this.pending.get(approvalId);
+    if (record3 === void 0 || record3.approval.hostGeneration !== this.options.hostGeneration || record3.approval.userMessageEpoch !== this.userMessageEpoch || record3.approval.expiresAtMs !== void 0 && record3.approval.expiresAtMs <= this.now()) {
+      return void 0;
+    }
+    const resolved = { ...record3.approval, status: resolution };
+    this.deletePending(approvalId, record3);
+    this.emit({ type: "resolved", approval: resolved });
+    record3.resolve(
+      resolution === "denied" ? {
+        approved: false,
+        reason: formatSandAutoReviewDeniedReason(record3.approval.reason)
+      } : { approved: true }
+    );
+    return resolved;
+  }
+  getPendingApprovals() {
+    return [...this.pending.values()].map((record3) => record3.approval);
+  }
+  getPendingApprovalForAgent(agentId) {
+    return [...this.pending.values()].find((record3) => record3.approval.agentId === agentId)?.approval;
+  }
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+  beginUserMessageEpoch() {
+    this.userMessageEpoch += 1;
+    this.expire("user_redirect");
+  }
+  expireSurfaces(surfaces) {
+    for (const [id, record3] of [...this.pending]) {
+      if (surfaces.has(record3.approval.surface)) {
+        this.retire(id, "settings_change", {
+          approved: false,
+          reason: "Auto-review settings changed; retry the action."
+        });
+      }
+    }
+  }
+  expire(cause) {
+    for (const [id, record3] of [...this.pending]) {
+      this.retire(id, cause, {
+        approved: false,
+        reason: formatSandAutoReviewDeniedReason(record3.approval.reason)
+      });
+    }
+  }
+  /** Host wind-down retire: the model is told the ask was interrupted, so the resumed turn re-asks. */
+  expireForQuiesce() {
+    this.quiescingForHostWindDown = true;
+    for (const [id, record3] of [...this.pending]) {
+      this.retire(id, "quiesce", {
+        approved: false,
+        reason: formatSandAutoReviewInterruptedForUpdateReason(record3.approval.reason)
+      });
+    }
+  }
+  /** Lifts the wind-down latch on an abandoned roll (the box lives on). */
+  cancelQuiesce() {
+    this.quiescingForHostWindDown = false;
+  }
+  retire(approvalId, cause, decision) {
+    const record3 = this.pending.get(approvalId);
+    if (record3 === void 0) return;
+    const expired = { ...record3.approval, status: "expired" };
+    this.deletePending(approvalId, record3);
+    this.emit({ type: "expired", approval: expired, cause });
+    record3.resolve(decision);
+  }
+  deletePending(approvalId, record3) {
+    record3.expiryAbort.abort();
+    if (record3.signal !== void 0 && record3.abortListener !== void 0) {
+      record3.signal.removeEventListener("abort", record3.abortListener);
+    }
+    this.pending.delete(approvalId);
+  }
+  emit(event) {
+    for (const listener of this.listeners) listener(event);
+  }
+};
+function fingerprintSandAutoReviewTarget(target) {
+  return (0, import_node_crypto23.createHash)("sha256").update(JSON.stringify(target)).digest("hex");
+}
+
+// src/shared/transcript.ts
+var SAND_AUTO_REVIEW_STALE = "auto-review/stale";
+var SAND_AUTO_REVIEW_STALE_MESSAGE = "The Auto-review request is stale, expired, or not authorized.";
+function settlePendingAutoReviewApprovalEntry(entry, status, requestId2) {
+  if (entry.kind !== "send-message" || entry.message.type !== "auto-review-approval" || entry.message.approval.status !== "pending" || requestId2 != null && entry.message.approval.requestId !== requestId2) {
+    return null;
+  }
+  return {
+    ...entry,
+    message: {
+      ...entry.message,
+      approval: {
+        ...entry.message.approval,
+        status
+      }
+    }
+  };
+}
+function settlePendingLocalToolPermissionEntry(entry, status, requestId2) {
+  if (entry.kind !== "send-message" || entry.message.type !== "local-tool-permission" || entry.message.ask.status !== "pending" || requestId2 != null && entry.message.ask.requestId !== requestId2) {
+    return null;
+  }
+  return {
+    ...entry,
+    message: {
+      ...entry.message,
+      ask: {
+        ...entry.message.ask,
+        status
+      }
+    }
+  };
+}
+var SAND_REACTION_SELF = "me";
+var SAND_REACTION_AGENT = "agent";
+function getEntryReplyTo(entry) {
+  if (entry.kind === "message" || entry.kind === "send-message" || entry.kind === "user-attachment" || entry.kind === "notice") {
+    return entry.replyTo;
+  }
+  return void 0;
+}
+function isBranchedEntry(entry) {
+  if (entry.kind === "message" || entry.kind === "send-message" || entry.kind === "user-attachment" || entry.kind === "notice") {
+    return entry.branched === true;
+  }
+  return false;
+}
+function resolveBranchRoot(entry, byId) {
+  let current = entry;
+  const seen = /* @__PURE__ */ new Set([entry.id]);
+  for (; ; ) {
+    const parentId = getEntryReplyTo(current);
+    if (parentId == null) return null;
+    const parent = byId.get(parentId);
+    if (parent == null) return null;
+    if (!isBranchedEntry(parent)) return parentId;
+    if (seen.has(parentId)) return null;
+    seen.add(parentId);
+    current = parent;
+  }
+}
+function getMainTranscriptEntries(entries) {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const isThreadMessage = (entry) => isBranchedEntry(entry) && resolveBranchRoot(entry, byId) != null;
+  if (!entries.some(isThreadMessage)) return entries;
+  return entries.filter((entry) => !isThreadMessage(entry));
+}
+function getThreadTranscriptEntries(entries, rootId) {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  if (!byId.has(rootId)) return [];
+  const childrenByParent = /* @__PURE__ */ new Map();
+  for (const candidate of entries) {
+    const parentId = getEntryReplyTo(candidate);
+    if (parentId == null) continue;
+    const bucket = childrenByParent.get(parentId);
+    if (bucket == null) childrenByParent.set(parentId, [candidate.id]);
+    else bucket.push(candidate.id);
+  }
+  const thread = /* @__PURE__ */ new Set([rootId]);
+  const queue = [rootId];
+  while (queue.length > 0) {
+    const nextId = queue.shift();
+    if (nextId == null) continue;
+    for (const childId of childrenByParent.get(nextId) ?? []) {
+      if (thread.has(childId)) continue;
+      const child = byId.get(childId);
+      if (child == null || !isBranchedEntry(child)) continue;
+      thread.add(childId);
+      queue.push(childId);
+    }
+  }
+  return entries.filter((candidate) => thread.has(candidate.id));
+}
+function isAgentPeerMessageEntry(entry) {
+  return entry != null && entry.kind === "message" && (entry.fromAgent != null || entry.toAgent != null);
+}
+function isOutboundAgentPeerMessageEntry(entry) {
+  return entry != null && entry.kind === "message" && entry.toAgent != null;
+}
+function isHiddenOutboundAgentPeerMessageEntry(entry) {
+  return isOutboundAgentPeerMessageEntry(entry) && entry.toAgent.kind !== "agent";
+}
+function entryRaisesUserActivitySignal(entry) {
+  return !isAgentPeerMessageEntry(entry);
+}
+
+// src/host/extensions/auto-review/sand-auto-review-awaiting.ts
+var SAND_AUTO_REVIEW_AWAITING_TAB_ID = "auto-review";
+function buildSandAutoReviewAwaitingReason(summary) {
+  return `Approval needed: ${summary}`;
+}
+var SandAutoReviewAwaitingBridge = class {
+  constructor(sink, now = Date.now) {
+    this.sink = sink;
+    this.now = now;
+  }
+  sink;
+  now;
+  pendingByAgent = /* @__PURE__ */ new Map();
+  handleEvent(event) {
+    const { agentId, id, summary } = event.approval;
+    if (event.type === "created") {
+      let pending2 = this.pendingByAgent.get(agentId);
+      if (pending2 == null) {
+        pending2 = /* @__PURE__ */ new Map();
+        this.pendingByAgent.set(agentId, pending2);
+      }
+      pending2.set(id, buildSandAutoReviewAwaitingReason(summary));
+      this.assert(agentId, pending2);
+      return;
+    }
+    const pending = this.pendingByAgent.get(agentId);
+    if (pending == null || !pending.delete(id)) return;
+    if (pending.size === 0) {
+      this.pendingByAgent.delete(agentId);
+      this.sink.clearForTab(agentId, SAND_AUTO_REVIEW_AWAITING_TAB_ID);
+      return;
+    }
+    this.assert(agentId, pending);
+  }
+  pendingAwaitingState(agentId) {
+    const pending = this.pendingByAgent.get(agentId);
+    const reason = pending && [...pending.values()].at(-1);
+    if (reason == null) return null;
+    return {
+      tabId: SAND_AUTO_REVIEW_AWAITING_TAB_ID,
+      reason,
+      since: this.now()
+    };
+  }
+  assert(agentId, pending) {
+    const reason = [...pending.values()].at(-1);
+    if (reason == null) return;
+    this.sink.trySetForTab(agentId, {
+      tabId: SAND_AUTO_REVIEW_AWAITING_TAB_ID,
+      reason,
+      since: this.now()
+    });
+  }
+};
+
+// src/host/extensions/auto-review/auto-review-service.ts
+function parseLocalAutoReviewMode(value) {
+  return value === "off" || value === "shadow" || value === "enforce" ? value : void 0;
+}
+var SETTLED_APPROVAL_MEMORY = 256;
+var AutoReviewService = class {
+  constructor(deps) {
+    this.deps = deps;
+    this.now = deps.now ?? Date.now;
+    this.awaitingBridge = new SandAutoReviewAwaitingBridge(deps.awaitingSink, this.now);
+  }
+  deps;
+  now;
+  pendingControllers = /* @__PURE__ */ new Map();
+  settledApprovalIds = /* @__PURE__ */ new Set();
+  awaitingBridge;
+  bindRunner(options2) {
+    const getAutoReviewModes = () => this.resolveModes();
+    const autoReviewController = new SandAutoReviewController({
+      agentId: options2.agentId,
+      hostGeneration: this.deps.hostGeneration,
+      approvalsResolvable: options2.approvalsResolvable,
+      now: this.now,
+      onDisplayRecheckFailed: (report) => this.deps.telemetry.reportAutoReviewDisplayRecheckFailed({
+        conversationId: report.agentId
+      })
+    });
+    let unsubscribe = () => {
+    };
+    unsubscribe = autoReviewController.subscribe((event) => {
+      if (event.type === "created") {
+        this.pendingControllers.set(autoReviewController, unsubscribe);
+      }
+      if (event.type === "resolved") this.rememberSettled(event.approval.id);
+      this.awaitingBridge.handleEvent(event);
+      this.handleApprovalEvent(options2.onUpdate, event);
+      if (event.type !== "created" && autoReviewController.getPendingApprovals().length === 0) {
+        this.pendingControllers.delete(autoReviewController);
+      }
+    });
+    return {
+      autoReviewController,
+      autoReviewModes: getAutoReviewModes(),
+      getAutoReviewModes,
+      autoReviewClassifierExecutor: this.deps.createClassifierExecutor(this.deps.auth),
+      getAutoReviewInstructions: () => this.deps.settings.getAutoReviewInstructions()
+    };
+  }
+  async resolveApproval({
+    requestId: requestId2,
+    resolution,
+    agentId,
+    entryId
+  }) {
+    const staleError = () => new Error(`${SAND_AUTO_REVIEW_STALE}: ${SAND_AUTO_REVIEW_STALE_MESSAGE}`);
+    if (this.ownerOf(requestId2)?.resolveApproval(requestId2, resolution) != null) {
+      return;
+    }
+    if (this.settledApprovalIds.has(requestId2)) return;
+    if (await this.deps.transcript.settleStaleAutoReviewCard({ agentId, entryId, requestId: requestId2 })) {
+      return;
+    }
+    throw staleError();
+  }
+  expirePendingApprovals() {
+    for (const [controller] of [...this.pendingControllers]) {
+      controller.expire("session_end");
+    }
+  }
+  agentIdsWithPendingApprovals() {
+    const ids = /* @__PURE__ */ new Set();
+    for (const [controller] of this.pendingControllers) {
+      const pending = controller.getPendingApprovals();
+      if (pending.length === 0) continue;
+      ids.add(controller.agentId);
+      for (const approval of pending) ids.add(approval.agentId);
+    }
+    return [...ids];
+  }
+  stop() {
+    const pending = [...this.pendingControllers];
+    this.expirePendingApprovals();
+    for (const [, unsubscribe] of pending) unsubscribe();
+    this.pendingControllers.clear();
+  }
+  pendingAwaitingState(agentId) {
+    return this.awaitingBridge.pendingAwaitingState(agentId);
+  }
+  async sweepStaleAwaitingBadges(listAgentIds, ifSinceBefore) {
+    try {
+      for (const agentId of await listAgentIds()) {
+        this.deps.awaitingSink.clearForTab(agentId, SAND_AUTO_REVIEW_AWAITING_TAB_ID, {
+          ifSinceBefore
+        });
+      }
+    } catch {
+    }
+  }
+  ownerOf(requestId2) {
+    for (const [controller] of this.pendingControllers) {
+      if (controller.getPendingApprovals().some((approval) => approval.id === requestId2)) {
+        return controller;
+      }
+    }
+    return void 0;
+  }
+  rememberSettled(approvalId) {
+    this.settledApprovalIds.add(approvalId);
+    if (this.settledApprovalIds.size <= SETTLED_APPROVAL_MEMORY) return;
+    const oldest = this.settledApprovalIds.values().next();
+    if (!oldest.done) this.settledApprovalIds.delete(oldest.value);
+  }
+  resolveModes() {
+    return resolveSandAutoReviewModes({
+      settingsEnabled: this.deps.settings.getAutoReviewInstructions().isEnabled,
+      enforceEnabled: this.deps.experiments.checkFeatureGate("sand_auto_review"),
+      localOverride: this.deps.localMode
+    });
+  }
+  handleApprovalEvent(onUpdate, event) {
+    this.deps.telemetry.reportAutoReviewApproval({
+      eventType: event.type,
+      conversationId: event.approval.agentId,
+      approvalId: event.approval.id,
+      surface: event.approval.surface,
+      status: event.approval.status,
+      ageMs: this.now() - event.approval.createdAtMs,
+      ...event.approval.expiresAtMs !== void 0 ? { ttlMs: event.approval.expiresAtMs - event.approval.createdAtMs } : {},
+      ...event.type === "expired" ? { cause: event.cause } : {}
+    });
+    if (event.type === "created") {
+      onUpdate({
+        type: "send-message",
+        message: {
+          type: "auto-review-approval",
+          approval: {
+            requestId: event.approval.id,
+            surface: event.approval.surface,
+            summary: event.approval.summary,
+            reason: event.approval.reason,
+            status: "pending",
+            ...event.approval.command !== void 0 ? { command: event.approval.command } : {},
+            ...event.approval.proposedRule !== void 0 ? { proposedRule: event.approval.proposedRule } : {}
+          }
+        },
+        timestampMs: this.now()
+      });
+      return;
+    }
+    onUpdate({
+      type: "auto-review-status",
+      requestId: event.approval.id,
+      status: event.type === "expired" || event.approval.status === "pending" ? "expired" : event.approval.status
+    });
+  }
+};
+

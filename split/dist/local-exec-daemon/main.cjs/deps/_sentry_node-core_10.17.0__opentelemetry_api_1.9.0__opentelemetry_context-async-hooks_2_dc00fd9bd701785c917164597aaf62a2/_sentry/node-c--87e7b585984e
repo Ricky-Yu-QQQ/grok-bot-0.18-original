@@ -1,0 +1,46 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/systemError.js
+var util2 = __toESM(require("node:util"), 1);
+var INTEGRATION_NAME18 = "NodeSystemError";
+function isSystemError(error4) {
+  if (!(error4 instanceof Error)) {
+    return false;
+  }
+  if (!("errno" in error4) || typeof error4.errno !== "number") {
+    return false;
+  }
+  return util2.getSystemErrorMap().has(error4.errno);
+}
+var systemErrorIntegration = defineIntegration((options = {}) => {
+  return {
+    name: INTEGRATION_NAME18,
+    processEvent: (event, hint, client) => {
+      if (!isSystemError(hint.originalException)) {
+        return event;
+      }
+      const error4 = hint.originalException;
+      const errorContext = {
+        ...error4
+      };
+      if (!client.getOptions().sendDefaultPii && options.includePaths !== true) {
+        delete errorContext.path;
+        delete errorContext.dest;
+      }
+      event.contexts = {
+        ...event.contexts,
+        node_system_error: errorContext
+      };
+      for (const exception2 of event.exception?.values || []) {
+        if (exception2.value) {
+          if (error4.path && exception2.value.includes(error4.path)) {
+            exception2.value = exception2.value.replace(`'${error4.path}'`, "").trim();
+          }
+          if (error4.dest && exception2.value.includes(error4.dest)) {
+            exception2.value = exception2.value.replace(`'${error4.dest}'`, "").trim();
+          }
+        }
+      }
+      return event;
+    }
+  };
+});
+

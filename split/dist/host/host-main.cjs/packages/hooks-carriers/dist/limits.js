@@ -1,0 +1,3 @@
+// ../packages/hooks-carriers/dist/limits.js
+var HOOK_ADDITIONAL_CONTEXT_MAX_CHARS = 1e4;
+

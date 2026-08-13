@@ -1,0 +1,120 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node@10.17.0/node_modules/@sentry/node/build/esm/integrations/tracing/fastify/index.js
+var INTEGRATION_NAME24 = "Fastify";
+var instrumentFastifyV3 = generateInstrumentOnce(
+  `${INTEGRATION_NAME24}.v3`,
+  () => new FastifyInstrumentationV3()
+);
+function getFastifyIntegration() {
+  const client = getClient();
+  if (!client) {
+    return void 0;
+  } else {
+    return client.getIntegrationByName(INTEGRATION_NAME24);
+  }
+}
+function handleFastifyError(error4, request2, reply, handlerOrigin) {
+  const shouldHandleError = getFastifyIntegration()?.getShouldHandleError() || defaultShouldHandleError;
+  if (handlerOrigin === "diagnostics-channel") {
+    this.diagnosticsChannelExists = true;
+  }
+  if (this.diagnosticsChannelExists && handlerOrigin === "onError-hook") {
+    DEBUG_BUILD4 && debug.warn(
+      "Fastify error handler was already registered via diagnostics channel.",
+      "You can safely remove `setupFastifyErrorHandler` call and set `shouldHandleError` on the integration options."
+    );
+    return;
+  }
+  if (shouldHandleError(error4, request2, reply)) {
+    captureException(error4, { mechanism: { handled: false, type: "auto.function.fastify" } });
+  }
+}
+var instrumentFastify = generateInstrumentOnce(`${INTEGRATION_NAME24}.v5`, () => {
+  const fastifyOtelInstrumentationInstance = new FastifyOtelInstrumentation();
+  const plugin = fastifyOtelInstrumentationInstance.plugin();
+  dc.subscribe("fastify.initialization", (message) => {
+    const fastifyInstance = message.fastify;
+    fastifyInstance?.register(plugin).after((err) => {
+      if (err) {
+        DEBUG_BUILD4 && debug.error("Failed to setup Fastify instrumentation", err);
+      } else {
+        instrumentClient2();
+        if (fastifyInstance) {
+          instrumentOnRequest(fastifyInstance);
+        }
+      }
+    });
+  });
+  dc.subscribe("tracing:fastify.request.handler:error", (message) => {
+    const { error: error4, request: request2, reply } = message;
+    handleFastifyError.call(handleFastifyError, error4, request2, reply, "diagnostics-channel");
+  });
+  return fastifyOtelInstrumentationInstance;
+});
+var _fastifyIntegration = (({ shouldHandleError }) => {
+  let _shouldHandleError;
+  return {
+    name: INTEGRATION_NAME24,
+    setupOnce() {
+      _shouldHandleError = shouldHandleError || defaultShouldHandleError;
+      instrumentFastifyV3();
+      instrumentFastify();
+    },
+    getShouldHandleError() {
+      return _shouldHandleError;
+    },
+    setShouldHandleError(fn) {
+      _shouldHandleError = fn;
+    }
+  };
+});
+var fastifyIntegration = defineIntegration(
+  (options = {}) => _fastifyIntegration(options)
+);
+function defaultShouldHandleError(_error, _request, reply) {
+  const statusCode = reply.statusCode;
+  return statusCode >= 500 || statusCode <= 299;
+}
+function addFastifySpanAttributes(span) {
+  const spanJSON = spanToJSON(span);
+  const spanName = spanJSON.description;
+  const attributes = spanJSON.data;
+  const type2 = attributes["fastify.type"];
+  const isHook = type2 === "hook";
+  const isHandler = type2 === spanName?.startsWith("handler -");
+  const isRequestHandler = spanName === "request" || type2 === "request-handler";
+  if (attributes[SEMANTIC_ATTRIBUTE_SENTRY_OP] || !isHandler && !isRequestHandler && !isHook) {
+    return;
+  }
+  const opPrefix = isHook ? "hook" : isHandler ? "middleware" : isRequestHandler ? "request-handler" : "<unknown>";
+  span.setAttributes({
+    [SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN]: "auto.http.otel.fastify",
+    [SEMANTIC_ATTRIBUTE_SENTRY_OP]: `${opPrefix}.fastify`
+  });
+  const attrName = attributes["fastify.name"] || attributes["plugin.name"] || attributes["hook.name"];
+  if (typeof attrName === "string") {
+    const updatedName = attrName.replace(/^fastify -> /, "").replace(/^@fastify\/otel -> /, "");
+    span.updateName(updatedName);
+  }
+}
+function instrumentClient2() {
+  const client = getClient();
+  if (client) {
+    client.on("spanStart", (span) => {
+      addFastifySpanAttributes(span);
+    });
+  }
+}
+function instrumentOnRequest(fastify) {
+  fastify.addHook("onRequest", async (request2, _reply) => {
+    if (request2.opentelemetry) {
+      const { span } = request2.opentelemetry();
+      if (span) {
+        addFastifySpanAttributes(span);
+      }
+    }
+    const routeName = request2.routeOptions?.url;
+    const method = request2.method || "GET";
+    getIsolationScope().setTransactionName(`${method} ${routeName}`);
+  });
+}
+

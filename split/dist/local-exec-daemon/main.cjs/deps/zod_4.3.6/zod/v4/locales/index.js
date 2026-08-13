@@ -1,0 +1,55 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/zod@4.3.6/node_modules/zod/v4/locales/index.js
+var init_locales = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/zod@4.3.6/node_modules/zod/v4/locales/index.js"() {
+    init_ar();
+    init_az();
+    init_be();
+    init_bg();
+    init_ca();
+    init_cs();
+    init_da();
+    init_de();
+    init_en2();
+    init_eo();
+    init_es();
+    init_fa();
+    init_fi();
+    init_fr();
+    init_fr_CA();
+    init_he();
+    init_hu();
+    init_hy();
+    init_id();
+    init_is();
+    init_it();
+    init_ja();
+    init_ka();
+    init_kh();
+    init_km();
+    init_ko();
+    init_lt();
+    init_mk();
+    init_ms();
+    init_nl();
+    init_no();
+    init_ota();
+    init_ps();
+    init_pl();
+    init_pt();
+    init_ru();
+    init_sl();
+    init_sv();
+    init_ta();
+    init_th();
+    init_tr();
+    init_ua();
+    init_uk();
+    init_ur();
+    init_uz();
+    init_vi();
+    init_zh_CN();
+    init_zh_TW();
+    init_yo();
+  }
+});
+

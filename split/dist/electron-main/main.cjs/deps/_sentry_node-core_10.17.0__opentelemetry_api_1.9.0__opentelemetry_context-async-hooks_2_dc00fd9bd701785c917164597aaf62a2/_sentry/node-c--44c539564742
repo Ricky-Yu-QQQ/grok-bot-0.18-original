@@ -1,0 +1,248 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/contextlines.js
+function emplace(map4, key, contents) {
+  const value = map4.get(key);
+  if (value === void 0) {
+    map4.set(key, contents);
+    return contents;
+  }
+  return value;
+}
+function shouldSkipContextLinesForFile(path19) {
+  if (path19.startsWith("node:")) return true;
+  if (path19.endsWith(".min.js")) return true;
+  if (path19.endsWith(".min.cjs")) return true;
+  if (path19.endsWith(".min.mjs")) return true;
+  if (path19.startsWith("data:")) return true;
+  return false;
+}
+function shouldSkipContextLinesForFrame(frame) {
+  if (frame.lineno !== void 0 && frame.lineno > MAX_CONTEXTLINES_LINENO) return true;
+  if (frame.colno !== void 0 && frame.colno > MAX_CONTEXTLINES_COLNO) return true;
+  return false;
+}
+function rangeExistsInContentCache(file2, range2) {
+  const contents = LRU_FILE_CONTENTS_CACHE.get(file2);
+  if (contents === void 0) return false;
+  for (let i = range2[0]; i <= range2[1]; i++) {
+    if (contents[i] === void 0) {
+      return false;
+    }
+  }
+  return true;
+}
+function makeLineReaderRanges(lines2, linecontext) {
+  if (!lines2.length) {
+    return [];
+  }
+  let i = 0;
+  const line = lines2[0];
+  if (typeof line !== "number") {
+    return [];
+  }
+  let current = makeContextRange(line, linecontext);
+  const out = [];
+  while (true) {
+    if (i === lines2.length - 1) {
+      out.push(current);
+      break;
+    }
+    const next = lines2[i + 1];
+    if (typeof next !== "number") {
+      break;
+    }
+    if (next <= current[1]) {
+      current[1] = next + linecontext;
+    } else {
+      out.push(current);
+      current = makeContextRange(next, linecontext);
+    }
+    i++;
+  }
+  return out;
+}
+function getContextLinesFromFile(path19, ranges, output) {
+  return new Promise((resolve14, _reject) => {
+    const stream3 = (0, import_node_fs15.createReadStream)(path19);
+    const lineReaded = (0, import_node_readline.createInterface)({
+      input: stream3
+    });
+    function destroyStreamAndResolve() {
+      stream3.destroy();
+      resolve14();
+    }
+    let lineNumber = 0;
+    let currentRangeIndex = 0;
+    const range2 = ranges[currentRangeIndex];
+    if (range2 === void 0) {
+      destroyStreamAndResolve();
+      return;
+    }
+    let rangeStart = range2[0];
+    let rangeEnd = range2[1];
+    function onStreamError(e) {
+      LRU_FILE_CONTENTS_FS_READ_FAILED.set(path19, 1);
+      DEBUG_BUILD2 && debug.error(`Failed to read file: ${path19}. Error: ${e}`);
+      lineReaded.close();
+      lineReaded.removeAllListeners();
+      destroyStreamAndResolve();
+    }
+    stream3.on("error", onStreamError);
+    lineReaded.on("error", onStreamError);
+    lineReaded.on("close", destroyStreamAndResolve);
+    lineReaded.on("line", (line) => {
+      lineNumber++;
+      if (lineNumber < rangeStart) return;
+      output[lineNumber] = snipLine(line, 0);
+      if (lineNumber >= rangeEnd) {
+        if (currentRangeIndex === ranges.length - 1) {
+          lineReaded.close();
+          lineReaded.removeAllListeners();
+          return;
+        }
+        currentRangeIndex++;
+        const range3 = ranges[currentRangeIndex];
+        if (range3 === void 0) {
+          lineReaded.close();
+          lineReaded.removeAllListeners();
+          return;
+        }
+        rangeStart = range3[0];
+        rangeEnd = range3[1];
+      }
+    });
+  });
+}
+async function addSourceContext(event, contextLines) {
+  const filesToLines = {};
+  if (contextLines > 0 && event.exception?.values) {
+    for (const exception2 of event.exception.values) {
+      if (!exception2.stacktrace?.frames?.length) {
+        continue;
+      }
+      for (let i = exception2.stacktrace.frames.length - 1; i >= 0; i--) {
+        const frame = exception2.stacktrace.frames[i];
+        const filename = frame?.filename;
+        if (!frame || typeof filename !== "string" || typeof frame.lineno !== "number" || shouldSkipContextLinesForFile(filename) || shouldSkipContextLinesForFrame(frame)) {
+          continue;
+        }
+        const filesToLinesOutput = filesToLines[filename];
+        if (!filesToLinesOutput) filesToLines[filename] = [];
+        filesToLines[filename].push(frame.lineno);
+      }
+    }
+  }
+  const files = Object.keys(filesToLines);
+  if (files.length == 0) {
+    return event;
+  }
+  const readlinePromises = [];
+  for (const file2 of files) {
+    if (LRU_FILE_CONTENTS_FS_READ_FAILED.get(file2)) {
+      continue;
+    }
+    const filesToLineRanges = filesToLines[file2];
+    if (!filesToLineRanges) {
+      continue;
+    }
+    filesToLineRanges.sort((a, b2) => a - b2);
+    const ranges = makeLineReaderRanges(filesToLineRanges, contextLines);
+    if (ranges.every((r) => rangeExistsInContentCache(file2, r))) {
+      continue;
+    }
+    const cache = emplace(LRU_FILE_CONTENTS_CACHE, file2, {});
+    readlinePromises.push(getContextLinesFromFile(file2, ranges, cache));
+  }
+  await Promise.all(readlinePromises).catch(() => {
+    DEBUG_BUILD2 && debug.log("Failed to read one or more source files and resolve context lines");
+  });
+  if (contextLines > 0 && event.exception?.values) {
+    for (const exception2 of event.exception.values) {
+      if (exception2.stacktrace?.frames && exception2.stacktrace.frames.length > 0) {
+        addSourceContextToFrames(exception2.stacktrace.frames, contextLines, LRU_FILE_CONTENTS_CACHE);
+      }
+    }
+  }
+  return event;
+}
+function addSourceContextToFrames(frames, contextLines, cache) {
+  for (const frame of frames) {
+    if (frame.filename && frame.context_line === void 0 && typeof frame.lineno === "number") {
+      const contents = cache.get(frame.filename);
+      if (contents === void 0) {
+        continue;
+      }
+      addContextToFrame2(frame.lineno, frame, contextLines, contents);
+    }
+  }
+}
+function clearLineContext(frame) {
+  delete frame.pre_context;
+  delete frame.context_line;
+  delete frame.post_context;
+}
+function addContextToFrame2(lineno, frame, contextLines, contents) {
+  if (frame.lineno === void 0 || contents === void 0) {
+    DEBUG_BUILD2 && debug.error("Cannot resolve context for frame with no lineno or file contents");
+    return;
+  }
+  frame.pre_context = [];
+  for (let i = makeRangeStart(lineno, contextLines); i < lineno; i++) {
+    const line = contents[i];
+    if (line === void 0) {
+      clearLineContext(frame);
+      DEBUG_BUILD2 && debug.error(`Could not find line ${i} in file ${frame.filename}`);
+      return;
+    }
+    frame.pre_context.push(line);
+  }
+  if (contents[lineno] === void 0) {
+    clearLineContext(frame);
+    DEBUG_BUILD2 && debug.error(`Could not find line ${lineno} in file ${frame.filename}`);
+    return;
+  }
+  frame.context_line = contents[lineno];
+  const end = makeRangeEnd(lineno, contextLines);
+  frame.post_context = [];
+  for (let i = lineno + 1; i <= end; i++) {
+    const line = contents[i];
+    if (line === void 0) {
+      break;
+    }
+    frame.post_context.push(line);
+  }
+}
+function makeRangeStart(line, linecontext) {
+  return Math.max(1, line - linecontext);
+}
+function makeRangeEnd(line, linecontext) {
+  return line + linecontext;
+}
+function makeContextRange(line, linecontext) {
+  return [makeRangeStart(line, linecontext), makeRangeEnd(line, linecontext)];
+}
+var import_node_fs15, import_node_readline, LRU_FILE_CONTENTS_CACHE, LRU_FILE_CONTENTS_FS_READ_FAILED, DEFAULT_LINES_OF_CONTEXT, INTEGRATION_NAME7, MAX_CONTEXTLINES_COLNO, MAX_CONTEXTLINES_LINENO, _contextLinesIntegration, contextLinesIntegration;
+var init_contextlines = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/contextlines.js"() {
+    import_node_fs15 = require("node:fs");
+    import_node_readline = require("node:readline");
+    init_esm22();
+    init_debug_build2();
+    LRU_FILE_CONTENTS_CACHE = new LRUMap(10);
+    LRU_FILE_CONTENTS_FS_READ_FAILED = new LRUMap(20);
+    DEFAULT_LINES_OF_CONTEXT = 7;
+    INTEGRATION_NAME7 = "ContextLines";
+    MAX_CONTEXTLINES_COLNO = 1e3;
+    MAX_CONTEXTLINES_LINENO = 1e4;
+    _contextLinesIntegration = ((options = {}) => {
+      const contextLines = options.frameContextLines !== void 0 ? options.frameContextLines : DEFAULT_LINES_OF_CONTEXT;
+      return {
+        name: INTEGRATION_NAME7,
+        processEvent(event) {
+          return addSourceContext(event, contextLines);
+        }
+      };
+    });
+    contextLinesIntegration = defineIntegration(_contextLinesIntegration);
+  }
+});
+

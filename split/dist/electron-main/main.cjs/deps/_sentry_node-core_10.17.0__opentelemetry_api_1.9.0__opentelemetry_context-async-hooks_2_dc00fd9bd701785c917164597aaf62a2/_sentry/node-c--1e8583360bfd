@@ -1,0 +1,82 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/childProcess.js
+function captureChildProcessEvents(child, options) {
+  let hasExited = false;
+  let data;
+  child.on("spawn", () => {
+    if (child.spawnfile === "/usr/bin/sw_vers") {
+      hasExited = true;
+      return;
+    }
+    data = { spawnfile: child.spawnfile };
+    if (options.includeChildProcessArgs) {
+      data.spawnargs = child.spawnargs;
+    }
+  }).on("exit", (code) => {
+    if (!hasExited) {
+      hasExited = true;
+      if (code !== null && code !== 0) {
+        addBreadcrumb({
+          category: "child_process",
+          message: `Child process exited with code '${code}'`,
+          level: code === 0 ? "info" : "warning",
+          data
+        });
+      }
+    }
+  }).on("error", (error6) => {
+    if (!hasExited) {
+      hasExited = true;
+      addBreadcrumb({
+        category: "child_process",
+        message: `Child process errored with '${error6.message}'`,
+        level: "error",
+        data
+      });
+    }
+  });
+}
+function captureWorkerThreadEvents(worker, options) {
+  let threadId2;
+  worker.on("online", () => {
+    threadId2 = worker.threadId;
+  }).on("error", (error6) => {
+    if (options.captureWorkerErrors !== false) {
+      captureException(error6, {
+        mechanism: { type: "auto.child_process.worker_thread", handled: false, data: { threadId: String(threadId2) } }
+      });
+    } else {
+      addBreadcrumb({
+        category: "worker_thread",
+        message: `Worker thread errored with '${error6.message}'`,
+        level: "error",
+        data: { threadId: threadId2 }
+      });
+    }
+  });
+}
+var diagnosticsChannel, INTEGRATION_NAME10, childProcessIntegration;
+var init_childProcess = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/childProcess.js"() {
+    diagnosticsChannel = __toESM(require("node:diagnostics_channel"), 1);
+    init_esm22();
+    INTEGRATION_NAME10 = "ChildProcess";
+    childProcessIntegration = defineIntegration((options = {}) => {
+      return {
+        name: INTEGRATION_NAME10,
+        setup() {
+          diagnosticsChannel.channel("child_process").subscribe((event) => {
+            if (event && typeof event === "object" && "process" in event) {
+              captureChildProcessEvents(event.process, options);
+            }
+          });
+          diagnosticsChannel.channel("worker_threads").subscribe((event) => {
+            if (event && typeof event === "object" && "worker" in event) {
+              captureWorkerThreadEvents(event.worker, options);
+            }
+          });
+        }
+      };
+    });
+  }
+});
+

@@ -1,0 +1,4 @@
+// ../packages/agent-store-sync/dist/conflict-notice-claim-state.js
+var MAX_ANNOUNCED_EVENT_IDS = 65536;
+var ANNOUNCED_EVICTION_BATCH = Math.max(1, Math.floor(MAX_ANNOUNCED_EVENT_IDS / 8));
+

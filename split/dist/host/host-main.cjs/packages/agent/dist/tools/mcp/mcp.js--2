@@ -1,0 +1,12 @@
+// ../packages/agent/dist/tools/mcp/mcp.js
+init_dist18();
+init_agent_pb();
+init_mcp_auth_tool_pb();
+init_mcp_exec_pb();
+init_mcp_pb();
+init_mcp_tool_pb();
+init_utils_pb2();
+init_esm();
+init_dist5();
+init_zod();
+

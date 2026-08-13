@@ -1,0 +1,205 @@
+// ../packages/proto/dist/generated/agent/v1/send_message_tool_pb.js
+var SendMessageText = class _SendMessageText extends Message {
+  constructor(data) {
+    super();
+    this.content = "";
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _SendMessageText().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _SendMessageText().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _SendMessageText().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_SendMessageText, a, b);
+  }
+};
+SendMessageText.runtime = proto3;
+SendMessageText.typeName = "agent.v1.SendMessageText";
+SendMessageText.fields = proto3.util.newFieldList(() => [
+  {
+    no: 1,
+    name: "content",
+    kind: "scalar",
+    T: 9
+    /* ScalarType.STRING */
+  }
+]);
+var SendMessageAttachment = class _SendMessageAttachment extends Message {
+  constructor(data) {
+    super();
+    this.url = "";
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _SendMessageAttachment().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _SendMessageAttachment().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _SendMessageAttachment().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_SendMessageAttachment, a, b);
+  }
+};
+SendMessageAttachment.runtime = proto3;
+SendMessageAttachment.typeName = "agent.v1.SendMessageAttachment";
+SendMessageAttachment.fields = proto3.util.newFieldList(() => [
+  {
+    no: 1,
+    name: "url",
+    kind: "scalar",
+    T: 9
+    /* ScalarType.STRING */
+  },
+  { no: 2, name: "alt", kind: "scalar", T: 9, opt: true }
+]);
+var SendMessageArgs = class _SendMessageArgs extends Message {
+  constructor(data) {
+    super();
+    this.message = { case: void 0 };
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _SendMessageArgs().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _SendMessageArgs().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _SendMessageArgs().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_SendMessageArgs, a, b);
+  }
+};
+SendMessageArgs.runtime = proto3;
+SendMessageArgs.typeName = "agent.v1.SendMessageArgs";
+SendMessageArgs.fields = proto3.util.newFieldList(() => [
+  { no: 1, name: "text", kind: "message", T: SendMessageText, oneof: "message" },
+  { no: 2, name: "attachment", kind: "message", T: SendMessageAttachment, oneof: "message" }
+]);
+var SendMessageSuccess = class _SendMessageSuccess extends Message {
+  constructor(data) {
+    super();
+    this.timestamp = protoInt64.zero;
+    this.messageId = "";
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _SendMessageSuccess().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _SendMessageSuccess().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _SendMessageSuccess().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_SendMessageSuccess, a, b);
+  }
+};
+SendMessageSuccess.runtime = proto3;
+SendMessageSuccess.typeName = "agent.v1.SendMessageSuccess";
+SendMessageSuccess.fields = proto3.util.newFieldList(() => [
+  {
+    no: 1,
+    name: "timestamp",
+    kind: "scalar",
+    T: 4
+    /* ScalarType.UINT64 */
+  },
+  {
+    no: 2,
+    name: "message_id",
+    kind: "scalar",
+    T: 9
+    /* ScalarType.STRING */
+  }
+]);
+var SendMessageError = class _SendMessageError extends Message {
+  constructor(data) {
+    super();
+    this.error = "";
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _SendMessageError().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _SendMessageError().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _SendMessageError().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_SendMessageError, a, b);
+  }
+};
+SendMessageError.runtime = proto3;
+SendMessageError.typeName = "agent.v1.SendMessageError";
+SendMessageError.fields = proto3.util.newFieldList(() => [
+  {
+    no: 1,
+    name: "error",
+    kind: "scalar",
+    T: 9
+    /* ScalarType.STRING */
+  }
+]);
+var SendMessageResult = class _SendMessageResult extends Message {
+  constructor(data) {
+    super();
+    this.result = { case: void 0 };
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _SendMessageResult().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _SendMessageResult().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _SendMessageResult().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_SendMessageResult, a, b);
+  }
+};
+SendMessageResult.runtime = proto3;
+SendMessageResult.typeName = "agent.v1.SendMessageResult";
+SendMessageResult.fields = proto3.util.newFieldList(() => [
+  { no: 1, name: "success", kind: "message", T: SendMessageSuccess, oneof: "result" },
+  { no: 2, name: "error", kind: "message", T: SendMessageError, oneof: "result" }
+]);
+var SendMessageToolCall = class _SendMessageToolCall extends Message {
+  constructor(data) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _SendMessageToolCall().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _SendMessageToolCall().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _SendMessageToolCall().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_SendMessageToolCall, a, b);
+  }
+};
+SendMessageToolCall.runtime = proto3;
+SendMessageToolCall.typeName = "agent.v1.SendMessageToolCall";
+SendMessageToolCall.fields = proto3.util.newFieldList(() => [
+  { no: 1, name: "args", kind: "message", T: SendMessageArgs },
+  { no: 2, name: "result", kind: "message", T: SendMessageResult }
+]);
+

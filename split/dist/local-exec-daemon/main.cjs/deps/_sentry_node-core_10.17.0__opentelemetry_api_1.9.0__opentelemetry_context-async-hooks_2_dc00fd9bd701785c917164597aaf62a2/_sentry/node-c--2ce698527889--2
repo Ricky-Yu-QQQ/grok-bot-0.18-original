@@ -1,0 +1,87 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/http/SentryHttpInstrumentation.js
+var SentryHttpInstrumentation = class extends import_instrumentation2.InstrumentationBase {
+  constructor(config5 = {}) {
+    super(INSTRUMENTATION_NAME, SDK_VERSION, config5);
+    this._propagationDecisionMap = new LRUMap(100);
+    this._ignoreOutgoingRequestsMap = /* @__PURE__ */ new WeakMap();
+  }
+  /** @inheritdoc */
+  init() {
+    let hasRegisteredHandlers = false;
+    const onHttpClientResponseFinish = ((_data) => {
+      const data = _data;
+      this._onOutgoingRequestFinish(data.request, data.response);
+    });
+    const onHttpClientRequestError = ((_data) => {
+      const data = _data;
+      this._onOutgoingRequestFinish(data.request, void 0);
+    });
+    const onHttpClientRequestCreated = ((_data) => {
+      const data = _data;
+      this._onOutgoingRequestCreated(data.request);
+    });
+    const wrap = (moduleExports) => {
+      if (hasRegisteredHandlers) {
+        return moduleExports;
+      }
+      hasRegisteredHandlers = true;
+      (0, import_node_diagnostics_channel2.subscribe)("http.client.response.finish", onHttpClientResponseFinish);
+      (0, import_node_diagnostics_channel2.subscribe)("http.client.request.error", onHttpClientRequestError);
+      if (this.getConfig().propagateTraceInOutgoingRequests) {
+        (0, import_node_diagnostics_channel2.subscribe)("http.client.request.created", onHttpClientRequestCreated);
+      }
+      return moduleExports;
+    };
+    const unwrap = () => {
+      (0, import_node_diagnostics_channel2.unsubscribe)("http.client.response.finish", onHttpClientResponseFinish);
+      (0, import_node_diagnostics_channel2.unsubscribe)("http.client.request.error", onHttpClientRequestError);
+      (0, import_node_diagnostics_channel2.unsubscribe)("http.client.request.created", onHttpClientRequestCreated);
+    };
+    return [
+      new import_instrumentation2.InstrumentationNodeModuleDefinition("http", ["*"], wrap, unwrap),
+      new import_instrumentation2.InstrumentationNodeModuleDefinition("https", ["*"], wrap, unwrap)
+    ];
+  }
+  /**
+   * This is triggered when an outgoing request finishes.
+   * It has access to the final request and response objects.
+   */
+  _onOutgoingRequestFinish(request2, response) {
+    DEBUG_BUILD2 && debug.log(INSTRUMENTATION_NAME, "Handling finished outgoing request");
+    const _breadcrumbs = this.getConfig().breadcrumbs;
+    const breadCrumbsEnabled = typeof _breadcrumbs === "undefined" ? true : _breadcrumbs;
+    const shouldIgnore = this._ignoreOutgoingRequestsMap.get(request2) ?? this._shouldIgnoreOutgoingRequest(request2);
+    this._ignoreOutgoingRequestsMap.set(request2, shouldIgnore);
+    if (breadCrumbsEnabled && !shouldIgnore) {
+      addRequestBreadcrumb(request2, response);
+    }
+  }
+  /**
+   * This is triggered when an outgoing request is created.
+   * It has access to the request object, and can mutate it before the request is sent.
+   */
+  _onOutgoingRequestCreated(request2) {
+    const shouldIgnore = this._ignoreOutgoingRequestsMap.get(request2) ?? this._shouldIgnoreOutgoingRequest(request2);
+    this._ignoreOutgoingRequestsMap.set(request2, shouldIgnore);
+    if (shouldIgnore) {
+      return;
+    }
+    addTracePropagationHeadersToOutgoingRequest(request2, this._propagationDecisionMap);
+  }
+  /**
+   * Check if the given outgoing request should be ignored.
+   */
+  _shouldIgnoreOutgoingRequest(request2) {
+    if ((0, import_core29.isTracingSuppressed)(context.active())) {
+      return true;
+    }
+    const ignoreOutgoingRequests = this.getConfig().ignoreOutgoingRequests;
+    if (!ignoreOutgoingRequests) {
+      return false;
+    }
+    const options = getRequestOptions(request2);
+    const url3 = getRequestUrl(request2);
+    return ignoreOutgoingRequests(url3, options);
+  }
+};
+

@@ -1,0 +1,71 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect-node@1.6.1_@bufbuild+protobuf@1.10.1_@connectrpc+connect@1.6.1_patc_c333e1fd2007e07028093d0fe22e3f55/node_modules/@connectrpc/connect-node/dist/esm/node-universal-header.js
+function nodeHeaderToWebHeader(nodeHeaders) {
+  const header = new Headers();
+  for (const [k2, v2] of Object.entries(nodeHeaders)) {
+    if (k2.startsWith(":")) {
+      continue;
+    }
+    if (v2 === void 0) {
+      continue;
+    }
+    if (typeof v2 == "string") {
+      header.append(k2, v2);
+    } else if (typeof v2 == "number") {
+      header.append(k2, String(v2));
+    } else {
+      for (const e of v2) {
+        header.append(k2, e);
+      }
+    }
+  }
+  return header;
+}
+function webHeaderToNodeHeaders(headersInit, defaultNodeHeaders) {
+  if (headersInit === void 0 && defaultNodeHeaders === void 0) {
+    return void 0;
+  }
+  const o = /* @__PURE__ */ Object.create(null);
+  if (defaultNodeHeaders !== void 0) {
+    for (const [key, value] of Object.entries(defaultNodeHeaders)) {
+      if (Array.isArray(value)) {
+        o[key] = value.concat();
+      } else if (value !== void 0) {
+        o[key] = value;
+      }
+    }
+  }
+  if (headersInit !== void 0) {
+    if (Array.isArray(headersInit)) {
+      for (const [key, value] of headersInit) {
+        appendWebHeader(o, key, value);
+      }
+    } else if ("forEach" in headersInit) {
+      if (typeof headersInit.forEach == "function") {
+        headersInit.forEach((value, key) => {
+          appendWebHeader(o, key, value);
+        });
+      }
+    } else {
+      for (const [key, value] of Object.entries(headersInit)) {
+        appendWebHeader(o, key, value);
+      }
+    }
+  }
+  return o;
+}
+function appendWebHeader(o, key, value) {
+  key = key.toLowerCase();
+  const existing = o[key];
+  if (Array.isArray(existing)) {
+    existing.push(value);
+  } else if (existing === void 0) {
+    o[key] = value;
+  } else {
+    o[key] = [existing.toString(), value];
+  }
+}
+var init_node_universal_header = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect-node@1.6.1_@bufbuild+protobuf@1.10.1_@connectrpc+connect@1.6.1_patc_c333e1fd2007e07028093d0fe22e3f55/node_modules/@connectrpc/connect-node/dist/esm/node-universal-header.js"() {
+  }
+});
+

@@ -1,0 +1,4 @@
+// ../packages/agent/dist/index.js
+init_request_context_exec_pb();
+init_privacy_mode_pb();
+

@@ -1,0 +1,40 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect-node@1.6.1_@bufbuild+protobuf@1.10.1_@connectrpc+connect@1.6.1_patc_c333e1fd2007e07028093d0fe22e3f55/node_modules/@connectrpc/connect-node/dist/esm/node-transport-options.js
+function validateNodeTransportOptions(options2) {
+  var _a21, _b2, _c2, _d;
+  let httpClient;
+  if (options2.httpVersion == "2") {
+    let sessionManager;
+    if (options2.sessionManager) {
+      sessionManager = options2.sessionManager;
+    } else {
+      sessionManager = new Http2SessionManager(options2.baseUrl, {
+        pingIntervalMs: options2.pingIntervalMs,
+        pingIdleConnection: options2.pingIdleConnection,
+        pingTimeoutMs: options2.pingTimeoutMs,
+        idleConnectionTimeoutMs: options2.idleConnectionTimeoutMs
+      }, options2.nodeOptions);
+    }
+    httpClient = createNodeHttpClient({
+      httpVersion: "2",
+      sessionProvider: () => sessionManager
+    });
+  } else {
+    httpClient = createNodeHttpClient({
+      httpVersion: "1.1",
+      nodeOptions: options2.nodeOptions
+    });
+  }
+  return Object.assign(Object.assign(Object.assign({}, options2), { httpClient, useBinaryFormat: (_a21 = options2.useBinaryFormat) !== null && _a21 !== void 0 ? _a21 : true, interceptors: (_b2 = options2.interceptors) !== null && _b2 !== void 0 ? _b2 : [], sendCompression: (_c2 = options2.sendCompression) !== null && _c2 !== void 0 ? _c2 : null, acceptCompression: (_d = options2.acceptCompression) !== null && _d !== void 0 ? _d : [
+    compressionGzip,
+    compressionBrotli
+  ] }), validateReadWriteMaxBytes(options2.readMaxBytes, options2.writeMaxBytes, options2.compressMinBytes));
+}
+var init_node_transport_options = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect-node@1.6.1_@bufbuild+protobuf@1.10.1_@connectrpc+connect@1.6.1_patc_c333e1fd2007e07028093d0fe22e3f55/node_modules/@connectrpc/connect-node/dist/esm/node-transport-options.js"() {
+    init_protocol();
+    init_compression2();
+    init_node_universal_client();
+    init_http2_session_manager();
+  }
+});
+

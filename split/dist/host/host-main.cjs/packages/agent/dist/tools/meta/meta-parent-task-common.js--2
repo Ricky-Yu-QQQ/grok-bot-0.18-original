@@ -1,0 +1,3 @@
+// ../packages/agent/dist/tools/meta/meta-parent-task-common.js
+var META_PARENT_COMPLETION_BLOCK_PATTERN = new RegExp(`${META_PARENT_COMPLETION_OPEN_TAG}\\n([\\s\\S]*?)\\n${META_PARENT_COMPLETION_CLOSE_TAG}`, "g");
+

@@ -1,0 +1,34 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect@1.6.1_patch_hash=c9c7616ccfc0246b19c6537f56676d8501713cb6c94b440d13_ef7275568c8b1f1f499006dc986c70d2/node_modules/@connectrpc/connect/dist/esm/protocol-connect/request-header.js
+function requestHeader(methodKind, useBinaryFormat, timeoutMs, userProvidedHeaders, setUserAgent) {
+  const result = new Headers(userProvidedHeaders !== null && userProvidedHeaders !== void 0 ? userProvidedHeaders : {});
+  if (timeoutMs !== void 0) {
+    result.set(headerTimeout, `${timeoutMs}`);
+  }
+  result.set(headerContentType, methodKind == MethodKind.Unary ? useBinaryFormat ? contentTypeUnaryProto : contentTypeUnaryJson : useBinaryFormat ? contentTypeStreamProto : contentTypeStreamJson);
+  result.set(headerProtocolVersion, protocolVersion);
+  if (setUserAgent) {
+    result.set(headerUserAgent, "connect-es/1.6.1");
+  }
+  return result;
+}
+function requestHeaderWithCompression(methodKind, useBinaryFormat, timeoutMs, userProvidedHeaders, acceptCompression, sendCompression, setUserAgent) {
+  const result = requestHeader(methodKind, useBinaryFormat, timeoutMs, userProvidedHeaders, setUserAgent);
+  if (sendCompression != null) {
+    const name17 = methodKind == MethodKind.Unary ? headerUnaryEncoding : headerStreamEncoding;
+    result.set(name17, sendCompression.name);
+  }
+  if (acceptCompression.length > 0) {
+    const name17 = methodKind == MethodKind.Unary ? headerUnaryAcceptEncoding : headerStreamAcceptEncoding;
+    result.set(name17, acceptCompression.map((c) => c.name).join(","));
+  }
+  return result;
+}
+var init_request_header = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@connectrpc+connect@1.6.1_patch_hash=c9c7616ccfc0246b19c6537f56676d8501713cb6c94b440d13_ef7275568c8b1f1f499006dc986c70d2/node_modules/@connectrpc/connect/dist/esm/protocol-connect/request-header.js"() {
+    init_esm();
+    init_headers();
+    init_version();
+    init_content_type();
+  }
+});
+

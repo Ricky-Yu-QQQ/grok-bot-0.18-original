@@ -1,0 +1,100 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@modelcontextprotocol+sdk@1.25.1_patch_hash=09ddafc9053ad92a2da409aa9fafaaf83fd21f6a2f2_26ddfc56a00a9ba7dad655c7c0c8029d/node_modules/@modelcontextprotocol/sdk/dist/esm/server/auth/errors.js
+var OAuthError2, InvalidRequestError2, InvalidClientError2, InvalidGrantError2, UnauthorizedClientError2, UnsupportedGrantTypeError2, InvalidScopeError2, AccessDeniedError2, ServerError2, TemporarilyUnavailableError2, UnsupportedResponseTypeError2, UnsupportedTokenTypeError2, InvalidTokenError2, MethodNotAllowedError2, TooManyRequestsError2, InvalidClientMetadataError2, InsufficientScopeError2, InvalidTargetError2, OAUTH_ERRORS2;
+var init_errors9 = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@modelcontextprotocol+sdk@1.25.1_patch_hash=09ddafc9053ad92a2da409aa9fafaaf83fd21f6a2f2_26ddfc56a00a9ba7dad655c7c0c8029d/node_modules/@modelcontextprotocol/sdk/dist/esm/server/auth/errors.js"() {
+    OAuthError2 = class extends Error {
+      constructor(message, errorUri) {
+        super(message);
+        this.errorUri = errorUri;
+        this.name = this.constructor.name;
+      }
+      /**
+       * Converts the error to a standard OAuth error response object
+       */
+      toResponseObject() {
+        const response = {
+          error: this.errorCode,
+          error_description: this.message
+        };
+        if (this.errorUri) {
+          response.error_uri = this.errorUri;
+        }
+        return response;
+      }
+      get errorCode() {
+        return this.constructor.errorCode;
+      }
+    };
+    InvalidRequestError2 = class extends OAuthError2 {
+    };
+    InvalidRequestError2.errorCode = "invalid_request";
+    InvalidClientError2 = class extends OAuthError2 {
+    };
+    InvalidClientError2.errorCode = "invalid_client";
+    InvalidGrantError2 = class extends OAuthError2 {
+    };
+    InvalidGrantError2.errorCode = "invalid_grant";
+    UnauthorizedClientError2 = class extends OAuthError2 {
+    };
+    UnauthorizedClientError2.errorCode = "unauthorized_client";
+    UnsupportedGrantTypeError2 = class extends OAuthError2 {
+    };
+    UnsupportedGrantTypeError2.errorCode = "unsupported_grant_type";
+    InvalidScopeError2 = class extends OAuthError2 {
+    };
+    InvalidScopeError2.errorCode = "invalid_scope";
+    AccessDeniedError2 = class extends OAuthError2 {
+    };
+    AccessDeniedError2.errorCode = "access_denied";
+    ServerError2 = class extends OAuthError2 {
+    };
+    ServerError2.errorCode = "server_error";
+    TemporarilyUnavailableError2 = class extends OAuthError2 {
+    };
+    TemporarilyUnavailableError2.errorCode = "temporarily_unavailable";
+    UnsupportedResponseTypeError2 = class extends OAuthError2 {
+    };
+    UnsupportedResponseTypeError2.errorCode = "unsupported_response_type";
+    UnsupportedTokenTypeError2 = class extends OAuthError2 {
+    };
+    UnsupportedTokenTypeError2.errorCode = "unsupported_token_type";
+    InvalidTokenError2 = class extends OAuthError2 {
+    };
+    InvalidTokenError2.errorCode = "invalid_token";
+    MethodNotAllowedError2 = class extends OAuthError2 {
+    };
+    MethodNotAllowedError2.errorCode = "method_not_allowed";
+    TooManyRequestsError2 = class extends OAuthError2 {
+    };
+    TooManyRequestsError2.errorCode = "too_many_requests";
+    InvalidClientMetadataError2 = class extends OAuthError2 {
+    };
+    InvalidClientMetadataError2.errorCode = "invalid_client_metadata";
+    InsufficientScopeError2 = class extends OAuthError2 {
+    };
+    InsufficientScopeError2.errorCode = "insufficient_scope";
+    InvalidTargetError2 = class extends OAuthError2 {
+    };
+    InvalidTargetError2.errorCode = "invalid_target";
+    OAUTH_ERRORS2 = {
+      [InvalidRequestError2.errorCode]: InvalidRequestError2,
+      [InvalidClientError2.errorCode]: InvalidClientError2,
+      [InvalidGrantError2.errorCode]: InvalidGrantError2,
+      [UnauthorizedClientError2.errorCode]: UnauthorizedClientError2,
+      [UnsupportedGrantTypeError2.errorCode]: UnsupportedGrantTypeError2,
+      [InvalidScopeError2.errorCode]: InvalidScopeError2,
+      [AccessDeniedError2.errorCode]: AccessDeniedError2,
+      [ServerError2.errorCode]: ServerError2,
+      [TemporarilyUnavailableError2.errorCode]: TemporarilyUnavailableError2,
+      [UnsupportedResponseTypeError2.errorCode]: UnsupportedResponseTypeError2,
+      [UnsupportedTokenTypeError2.errorCode]: UnsupportedTokenTypeError2,
+      [InvalidTokenError2.errorCode]: InvalidTokenError2,
+      [MethodNotAllowedError2.errorCode]: MethodNotAllowedError2,
+      [TooManyRequestsError2.errorCode]: TooManyRequestsError2,
+      [InvalidClientMetadataError2.errorCode]: InvalidClientMetadataError2,
+      [InsufficientScopeError2.errorCode]: InsufficientScopeError2,
+      [InvalidTargetError2.errorCode]: InvalidTargetError2
+    };
+  }
+});
+

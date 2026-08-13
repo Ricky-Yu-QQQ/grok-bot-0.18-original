@@ -1,0 +1,234 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/http/httpServerSpansIntegration.js
+var import_node_events2 = require("node:events");
+init_esm();
+var import_core23 = __toESM(require_src8(), 1);
+init_esm13();
+var INTEGRATION_NAME8 = "Http.ServerSpans";
+var _httpServerSpansIntegration = ((options = {}) => {
+  const ignoreStaticAssets = options.ignoreStaticAssets ?? true;
+  const ignoreIncomingRequests = options.ignoreIncomingRequests;
+  const ignoreStatusCodes = options.ignoreStatusCodes ?? [
+    [401, 404],
+    // 300 and 304 are possibly valid status codes we do not want to filter
+    [301, 303],
+    [305, 399]
+  ];
+  const { onSpanCreated } = options;
+  const { requestHook: requestHook2, responseHook, applyCustomAttributesOnSpan } = options.instrumentation ?? {};
+  return {
+    name: INTEGRATION_NAME8,
+    setup(client) {
+      if (typeof __SENTRY_TRACING__ !== "undefined" && !__SENTRY_TRACING__) {
+        return;
+      }
+      client.on("httpServerRequest", (_request, _response, normalizedRequest) => {
+        const request2 = _request;
+        const response = _response;
+        const startSpan4 = (next) => {
+          if (shouldIgnoreSpansForIncomingRequest(request2, {
+            ignoreStaticAssets,
+            ignoreIncomingRequests
+          })) {
+            DEBUG_BUILD2 && debug.log(INTEGRATION_NAME8, "Skipping span creation for incoming request", request2.url);
+            return next();
+          }
+          const fullUrl = normalizedRequest.url || request2.url || "/";
+          const urlObj = parseStringToURLObject(fullUrl);
+          const headers = request2.headers;
+          const userAgent = headers["user-agent"];
+          const ips = headers["x-forwarded-for"];
+          const httpVersion = request2.httpVersion;
+          const host = headers.host;
+          const hostname6 = host?.replace(/^(.*)(:[0-9]{1,5})/, "$1") || "localhost";
+          const tracer = client.tracer;
+          const scheme = fullUrl.startsWith("https") ? "https" : "http";
+          const method = normalizedRequest.method || request2.method?.toUpperCase() || "GET";
+          const httpTargetWithoutQueryFragment = urlObj ? urlObj.pathname : stripUrlQueryAndFragment(fullUrl);
+          const bestEffortTransactionName = `${method} ${httpTargetWithoutQueryFragment}`;
+          const shouldSendDefaultPii = client.getOptions().sendDefaultPii ?? false;
+          const span = tracer.startSpan(bestEffortTransactionName, {
+            kind: SpanKind.SERVER,
+            attributes: {
+              // Sentry specific attributes
+              [SEMANTIC_ATTRIBUTE_SENTRY_OP]: "http.server",
+              [SEMANTIC_ATTRIBUTE_SENTRY_ORIGIN]: "auto.http.otel.http",
+              "sentry.http.prefetch": isKnownPrefetchRequest(request2) || void 0,
+              // Old Semantic Conventions attributes - added for compatibility with what `@opentelemetry/instrumentation-http` output before
+              "http.url": fullUrl,
+              "http.method": normalizedRequest.method,
+              "http.target": urlObj ? `${urlObj.pathname}${urlObj.search}` : httpTargetWithoutQueryFragment,
+              "http.host": host,
+              "net.host.name": hostname6,
+              "http.client_ip": typeof ips === "string" ? ips.split(",")[0] : void 0,
+              "http.user_agent": userAgent,
+              "http.scheme": scheme,
+              "http.flavor": httpVersion,
+              "net.transport": httpVersion?.toUpperCase() === "QUIC" ? "ip_udp" : "ip_tcp",
+              ...getRequestContentLengthAttribute(request2),
+              ...httpHeadersToSpanAttributes(normalizedRequest.headers || {}, shouldSendDefaultPii)
+            }
+          });
+          requestHook2?.(span, request2);
+          responseHook?.(span, response);
+          applyCustomAttributesOnSpan?.(span, request2, response);
+          onSpanCreated?.(span, request2, response);
+          const rpcMetadata = {
+            type: import_core23.RPCType.HTTP,
+            span
+          };
+          return context.with((0, import_core23.setRPCMetadata)(trace.setSpan(context.active(), span), rpcMetadata), () => {
+            context.bind(context.active(), request2);
+            context.bind(context.active(), response);
+            let isEnded = false;
+            function endSpan3(status) {
+              if (isEnded) {
+                return;
+              }
+              isEnded = true;
+              const newAttributes = getIncomingRequestAttributesOnResponse(request2, response);
+              span.setAttributes(newAttributes);
+              span.setStatus(status);
+              span.end();
+              const route = newAttributes["http.route"];
+              if (route) {
+                getIsolationScope().setTransactionName(`${request2.method?.toUpperCase() || "GET"} ${route}`);
+              }
+            }
+            response.on("close", () => {
+              endSpan3(getSpanStatusFromHttpCode(response.statusCode));
+            });
+            response.on(import_node_events2.errorMonitor, () => {
+              const httpStatus = getSpanStatusFromHttpCode(response.statusCode);
+              endSpan3(httpStatus.code === SPAN_STATUS_ERROR ? httpStatus : { code: SPAN_STATUS_ERROR });
+            });
+            return next();
+          });
+        };
+        addStartSpanCallback(request2, startSpan4);
+      });
+    },
+    processEvent(event) {
+      if (event.type === "transaction") {
+        const statusCode = event.contexts?.trace?.data?.["http.response.status_code"];
+        if (typeof statusCode === "number") {
+          const shouldDrop = shouldFilterStatusCode(statusCode, ignoreStatusCodes);
+          if (shouldDrop) {
+            DEBUG_BUILD2 && debug.log("Dropping transaction due to status code", statusCode);
+            return null;
+          }
+        }
+      }
+      return event;
+    },
+    afterAllSetup(client) {
+      if (!DEBUG_BUILD2) {
+        return;
+      }
+      if (client.getIntegrationByName("Http")) {
+        debug.warn(
+          "It seems that you have manually added `httpServerSpansIntergation` while `httpIntegration` is also present. Make sure to remove `httpIntegration` when adding `httpServerSpansIntegration`."
+        );
+      }
+      if (!client.getIntegrationByName("Http.Server")) {
+        debug.error(
+          "It seems that you have manually added `httpServerSpansIntergation` without adding `httpServerIntegration`. This is a requiement for spans to be created - please add the `httpServerIntegration` integration."
+        );
+      }
+    }
+  };
+});
+var httpServerSpansIntegration = _httpServerSpansIntegration;
+function isKnownPrefetchRequest(req) {
+  return req.headers["next-router-prefetch"] === "1";
+}
+function isStaticAssetRequest(urlPath) {
+  const path13 = stripUrlQueryAndFragment(urlPath);
+  if (path13.match(/\.(ico|png|jpg|jpeg|gif|svg|css|js|woff|woff2|ttf|eot|webp|avif)$/)) {
+    return true;
+  }
+  if (path13.match(/^\/(robots\.txt|sitemap\.xml|manifest\.json|browserconfig\.xml)$/)) {
+    return true;
+  }
+  return false;
+}
+function shouldIgnoreSpansForIncomingRequest(request2, {
+  ignoreStaticAssets,
+  ignoreIncomingRequests
+}) {
+  if ((0, import_core23.isTracingSuppressed)(context.active())) {
+    return true;
+  }
+  const urlPath = request2.url;
+  const method = request2.method?.toUpperCase();
+  if (method === "OPTIONS" || method === "HEAD" || !urlPath) {
+    return true;
+  }
+  if (ignoreStaticAssets && method === "GET" && isStaticAssetRequest(urlPath)) {
+    return true;
+  }
+  if (ignoreIncomingRequests?.(urlPath, request2)) {
+    return true;
+  }
+  return false;
+}
+function getRequestContentLengthAttribute(request2) {
+  const length = getContentLength(request2.headers);
+  if (length == null) {
+    return {};
+  }
+  if (isCompressed(request2.headers)) {
+    return {
+      ["http.request_content_length"]: length
+    };
+  } else {
+    return {
+      ["http.request_content_length_uncompressed"]: length
+    };
+  }
+}
+function getContentLength(headers) {
+  const contentLengthHeader = headers["content-length"];
+  if (contentLengthHeader === void 0) return null;
+  const contentLength = parseInt(contentLengthHeader, 10);
+  if (isNaN(contentLength)) return null;
+  return contentLength;
+}
+function isCompressed(headers) {
+  const encoding = headers["content-encoding"];
+  return !!encoding && encoding !== "identity";
+}
+function getIncomingRequestAttributesOnResponse(request2, response) {
+  const { socket } = request2;
+  const { statusCode, statusMessage } = response;
+  const newAttributes = {
+    [ATTR_HTTP_RESPONSE_STATUS_CODE]: statusCode,
+    // eslint-disable-next-line deprecation/deprecation
+    [SEMATTRS_HTTP_STATUS_CODE]: statusCode,
+    "http.status_text": statusMessage?.toUpperCase()
+  };
+  const rpcMetadata = (0, import_core23.getRPCMetadata)(context.active());
+  if (socket) {
+    const { localAddress, localPort, remoteAddress, remotePort } = socket;
+    newAttributes[SEMATTRS_NET_HOST_IP] = localAddress;
+    newAttributes[SEMATTRS_NET_HOST_PORT] = localPort;
+    newAttributes[SEMATTRS_NET_PEER_IP] = remoteAddress;
+    newAttributes["net.peer.port"] = remotePort;
+  }
+  newAttributes[SEMATTRS_HTTP_STATUS_CODE] = statusCode;
+  newAttributes["http.status_text"] = (statusMessage || "").toUpperCase();
+  if (rpcMetadata?.type === import_core23.RPCType.HTTP && rpcMetadata.route !== void 0) {
+    const routeName = rpcMetadata.route;
+    newAttributes[ATTR_HTTP_ROUTE] = routeName;
+  }
+  return newAttributes;
+}
+function shouldFilterStatusCode(statusCode, dropForStatusCodes) {
+  return dropForStatusCodes.some((code) => {
+    if (typeof code === "number") {
+      return code === statusCode;
+    }
+    const [min, max] = code;
+    return statusCode >= min && statusCode <= max;
+  });
+}
+

@@ -1,0 +1,351 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node@10.17.0/node_modules/@sentry/node/build/esm/integrations/tracing/fastify/fastify-otel/index.js
+var PACKAGE_NAME = "@fastify/otel";
+var PACKAGE_VERSION = "0.8.0";
+var SUPPORTED_VERSIONS = ">=4.0.0 <6";
+var FASTIFY_HOOKS = [
+  "onRequest",
+  "preParsing",
+  "preValidation",
+  "preHandler",
+  "preSerialization",
+  "onSend",
+  "onResponse",
+  "onError"
+];
+var ATTRIBUTE_NAMES = {
+  HOOK_NAME: "hook.name",
+  FASTIFY_TYPE: "fastify.type",
+  HOOK_CALLBACK_NAME: "hook.callback.name",
+  ROOT: "fastify.root"
+};
+var HOOK_TYPES = {
+  ROUTE: "route-hook",
+  INSTANCE: "hook",
+  HANDLER: "request-handler"
+};
+var ANONYMOUS_FUNCTION_NAME = "anonymous";
+var kInstrumentation = /* @__PURE__ */ Symbol("fastify otel instance");
+var kRequestSpan = /* @__PURE__ */ Symbol("fastify otel request spans");
+var kRequestContext = /* @__PURE__ */ Symbol("fastify otel request context");
+var kAddHookOriginal = /* @__PURE__ */ Symbol("fastify otel addhook original");
+var kSetNotFoundOriginal = /* @__PURE__ */ Symbol("fastify otel setnotfound original");
+var kIgnorePaths = /* @__PURE__ */ Symbol("fastify otel ignore path");
+var FastifyOtelInstrumentation = class extends import_instrumentation5.InstrumentationBase {
+  constructor(config5) {
+    super(PACKAGE_NAME, PACKAGE_VERSION, config5);
+    this.servername = config5?.servername ?? process.env.OTEL_SERVICE_NAME ?? "fastify";
+    this[kIgnorePaths] = null;
+    this._logger = diag2.createComponentLogger({ namespace: PACKAGE_NAME });
+    if (config5?.ignorePaths != null || process.env.OTEL_FASTIFY_IGNORE_PATHS != null) {
+      const ignorePaths = config5?.ignorePaths ?? process.env.OTEL_FASTIFY_IGNORE_PATHS;
+      if ((typeof ignorePaths !== "string" || ignorePaths.length === 0) && typeof ignorePaths !== "function") {
+        throw new TypeError("ignorePaths must be a string or a function");
+      }
+      const globMatcher = minimatch2;
+      this[kIgnorePaths] = (routeOptions) => {
+        if (typeof ignorePaths === "function") {
+          return ignorePaths(routeOptions);
+        } else {
+          return globMatcher(routeOptions.url, ignorePaths);
+        }
+      };
+    }
+  }
+  enable() {
+    if (this._handleInitialization === void 0 && this.getConfig().registerOnInitialization) {
+      const FastifyInstrumentationPlugin = this.plugin();
+      this._handleInitialization = (message) => {
+        message.fastify.register(FastifyInstrumentationPlugin);
+      };
+      import_node_diagnostics_channel3.default.subscribe("fastify.initialization", this._handleInitialization);
+    }
+    return super.enable();
+  }
+  disable() {
+    if (this._handleInitialization) {
+      import_node_diagnostics_channel3.default.unsubscribe("fastify.initialization", this._handleInitialization);
+      this._handleInitialization = void 0;
+    }
+    return super.disable();
+  }
+  // We do not do patching in this instrumentation
+  init() {
+    return [];
+  }
+  plugin() {
+    const instrumentation = this;
+    FastifyInstrumentationPlugin[/* @__PURE__ */ Symbol.for("skip-override")] = true;
+    FastifyInstrumentationPlugin[/* @__PURE__ */ Symbol.for("fastify.display-name")] = "@fastify/otel";
+    FastifyInstrumentationPlugin[/* @__PURE__ */ Symbol.for("plugin-meta")] = {
+      fastify: SUPPORTED_VERSIONS,
+      name: "@fastify/otel"
+    };
+    return FastifyInstrumentationPlugin;
+    function FastifyInstrumentationPlugin(instance, opts, done) {
+      instance.decorate(kInstrumentation, instrumentation);
+      instance.decorate(kAddHookOriginal, instance.addHook);
+      instance.decorate(kSetNotFoundOriginal, instance.setNotFoundHandler);
+      instance.decorateRequest("opentelemetry", function openetelemetry() {
+        const ctx = this[kRequestContext];
+        const span = this[kRequestSpan];
+        return {
+          span,
+          tracer: instrumentation.tracer,
+          context: ctx,
+          inject: (carrier, setter) => {
+            return propagation.inject(ctx, carrier, setter);
+          },
+          extract: (carrier, getter) => {
+            return propagation.extract(ctx, carrier, getter);
+          }
+        };
+      });
+      instance.decorateRequest(kRequestSpan, null);
+      instance.decorateRequest(kRequestContext, null);
+      instance.addHook("onRoute", function(routeOptions) {
+        if (instrumentation[kIgnorePaths]?.(routeOptions) === true) {
+          instrumentation._logger.debug(
+            `Ignoring route instrumentation ${routeOptions.method} ${routeOptions.url} because it matches the ignore path`
+          );
+          return;
+        }
+        for (const hook of FASTIFY_HOOKS) {
+          if (routeOptions[hook] != null) {
+            const handlerLike = routeOptions[hook];
+            if (typeof handlerLike === "function") {
+              routeOptions[hook] = handlerWrapper(handlerLike, {
+                [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+                [ATTRIBUTE_NAMES.HOOK_NAME]: `${this.pluginName} - route -> ${hook}`,
+                [ATTRIBUTE_NAMES.FASTIFY_TYPE]: HOOK_TYPES.ROUTE,
+                [ATTR_HTTP_ROUTE]: routeOptions.url,
+                [ATTRIBUTE_NAMES.HOOK_CALLBACK_NAME]: handlerLike.name?.length > 0 ? handlerLike.name : ANONYMOUS_FUNCTION_NAME
+              });
+            } else if (Array.isArray(handlerLike)) {
+              const wrappedHandlers = [];
+              for (const handler of handlerLike) {
+                wrappedHandlers.push(
+                  handlerWrapper(handler, {
+                    [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+                    [ATTRIBUTE_NAMES.HOOK_NAME]: `${this.pluginName} - route -> ${hook}`,
+                    [ATTRIBUTE_NAMES.FASTIFY_TYPE]: HOOK_TYPES.ROUTE,
+                    [ATTR_HTTP_ROUTE]: routeOptions.url,
+                    [ATTRIBUTE_NAMES.HOOK_CALLBACK_NAME]: handler.name?.length > 0 ? handler.name : ANONYMOUS_FUNCTION_NAME
+                  })
+                );
+              }
+              routeOptions[hook] = wrappedHandlers;
+            }
+          }
+        }
+        if (routeOptions.onSend != null) {
+          routeOptions.onSend = Array.isArray(routeOptions.onSend) ? [...routeOptions.onSend, onSendHook] : [routeOptions.onSend, onSendHook];
+        } else {
+          routeOptions.onSend = onSendHook;
+        }
+        if (routeOptions.onError != null) {
+          routeOptions.onError = Array.isArray(routeOptions.onError) ? [...routeOptions.onError, onErrorHook] : [routeOptions.onError, onErrorHook];
+        } else {
+          routeOptions.onError = onErrorHook;
+        }
+        routeOptions.handler = handlerWrapper(routeOptions.handler, {
+          [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+          [ATTRIBUTE_NAMES.HOOK_NAME]: `${this.pluginName} - route-handler`,
+          [ATTRIBUTE_NAMES.FASTIFY_TYPE]: HOOK_TYPES.HANDLER,
+          [ATTR_HTTP_ROUTE]: routeOptions.url,
+          [ATTRIBUTE_NAMES.HOOK_CALLBACK_NAME]: routeOptions.handler.name.length > 0 ? routeOptions.handler.name : ANONYMOUS_FUNCTION_NAME
+        });
+      });
+      instance.addHook("onRequest", function(request2, _reply, hookDone) {
+        if (this[kInstrumentation].isEnabled() === false) {
+          return hookDone();
+        } else if (this[kInstrumentation][kIgnorePaths]?.({
+          url: request2.url,
+          method: request2.method
+        }) === true) {
+          this[kInstrumentation]._logger.debug(
+            `Ignoring request ${request2.method} ${request2.url} because it matches the ignore path`
+          );
+          return hookDone();
+        }
+        let ctx = context.active();
+        if (trace.getSpan(ctx) == null) {
+          ctx = propagation.extract(ctx, request2.headers);
+        }
+        const rpcMetadata = (0, import_core61.getRPCMetadata)(ctx);
+        if (request2.routeOptions.url != null && rpcMetadata?.type === import_core61.RPCType.HTTP) {
+          rpcMetadata.route = request2.routeOptions.url;
+        }
+        const span = this[kInstrumentation].tracer.startSpan(
+          "request",
+          {
+            attributes: {
+              [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+              [ATTRIBUTE_NAMES.ROOT]: "@fastify/otel",
+              [ATTR_HTTP_ROUTE]: request2.url,
+              [ATTR_HTTP_REQUEST_METHOD]: request2.method
+            }
+          },
+          ctx
+        );
+        request2[kRequestContext] = trace.setSpan(ctx, span);
+        request2[kRequestSpan] = span;
+        context.with(request2[kRequestContext], () => {
+          hookDone();
+        });
+      });
+      instance.addHook("onResponse", function(request2, reply, hookDone) {
+        const span = request2[kRequestSpan];
+        if (span != null) {
+          span.setStatus({
+            code: SpanStatusCode.OK,
+            message: "OK"
+          });
+          span.setAttributes({
+            [ATTR_HTTP_RESPONSE_STATUS_CODE]: 404
+          });
+          span.end();
+        }
+        request2[kRequestSpan] = null;
+        hookDone();
+      });
+      instance.addHook = addHookPatched;
+      instance.setNotFoundHandler = setNotFoundHandlerPatched;
+      done();
+      function onSendHook(request2, reply, payload, hookDone) {
+        const span = request2[kRequestSpan];
+        if (span != null) {
+          if (reply.statusCode < 500) {
+            span.setStatus({
+              code: SpanStatusCode.OK,
+              message: "OK"
+            });
+          }
+          span.setAttributes({
+            [ATTR_HTTP_RESPONSE_STATUS_CODE]: reply.statusCode
+          });
+          span.end();
+        }
+        request2[kRequestSpan] = null;
+        hookDone(null, payload);
+      }
+      function onErrorHook(request2, reply, error4, hookDone) {
+        const span = request2[kRequestSpan];
+        if (span != null) {
+          span.setStatus({
+            code: SpanStatusCode.ERROR,
+            message: error4.message
+          });
+          span.recordException(error4);
+        }
+        hookDone();
+      }
+      function addHookPatched(name, hook) {
+        const addHookOriginal = this[kAddHookOriginal];
+        if (FASTIFY_HOOKS.includes(name)) {
+          return addHookOriginal.call(
+            this,
+            name,
+            handlerWrapper(hook, {
+              [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+              [ATTRIBUTE_NAMES.HOOK_NAME]: `${this.pluginName} - ${name}`,
+              [ATTRIBUTE_NAMES.FASTIFY_TYPE]: HOOK_TYPES.INSTANCE,
+              [ATTRIBUTE_NAMES.HOOK_CALLBACK_NAME]: hook.name?.length > 0 ? hook.name : ANONYMOUS_FUNCTION_NAME
+            })
+          );
+        } else {
+          return addHookOriginal.call(this, name, hook);
+        }
+      }
+      function setNotFoundHandlerPatched(hooks, handler) {
+        const setNotFoundHandlerOriginal = this[kSetNotFoundOriginal];
+        if (typeof hooks === "function") {
+          handler = handlerWrapper(hooks, {
+            [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+            [ATTRIBUTE_NAMES.HOOK_NAME]: `${this.pluginName} - not-found-handler`,
+            [ATTRIBUTE_NAMES.FASTIFY_TYPE]: HOOK_TYPES.INSTANCE,
+            [ATTRIBUTE_NAMES.HOOK_CALLBACK_NAME]: hooks.name?.length > 0 ? hooks.name : ANONYMOUS_FUNCTION_NAME
+          });
+          setNotFoundHandlerOriginal.call(this, handler);
+        } else {
+          if (hooks.preValidation != null) {
+            hooks.preValidation = handlerWrapper(hooks.preValidation, {
+              [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+              [ATTRIBUTE_NAMES.HOOK_NAME]: `${this.pluginName} - not-found-handler - preValidation`,
+              [ATTRIBUTE_NAMES.FASTIFY_TYPE]: HOOK_TYPES.INSTANCE,
+              [ATTRIBUTE_NAMES.HOOK_CALLBACK_NAME]: hooks.preValidation.name?.length > 0 ? hooks.preValidation.name : ANONYMOUS_FUNCTION_NAME
+            });
+          }
+          if (hooks.preHandler != null) {
+            hooks.preHandler = handlerWrapper(hooks.preHandler, {
+              [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+              [ATTRIBUTE_NAMES.HOOK_NAME]: `${this.pluginName} - not-found-handler - preHandler`,
+              [ATTRIBUTE_NAMES.FASTIFY_TYPE]: HOOK_TYPES.INSTANCE,
+              [ATTRIBUTE_NAMES.HOOK_CALLBACK_NAME]: hooks.preHandler.name?.length > 0 ? hooks.preHandler.name : ANONYMOUS_FUNCTION_NAME
+            });
+          }
+          handler = handlerWrapper(handler, {
+            [ATTR_SERVICE_NAME]: instance[kInstrumentation].servername,
+            [ATTRIBUTE_NAMES.HOOK_NAME]: `${this.pluginName} - not-found-handler`,
+            [ATTRIBUTE_NAMES.FASTIFY_TYPE]: HOOK_TYPES.INSTANCE,
+            [ATTRIBUTE_NAMES.HOOK_CALLBACK_NAME]: handler.name?.length > 0 ? handler.name : ANONYMOUS_FUNCTION_NAME
+          });
+          setNotFoundHandlerOriginal.call(this, hooks, handler);
+        }
+      }
+      function handlerWrapper(handler, spanAttributes = {}) {
+        return function handlerWrapped(...args) {
+          const instrumentation2 = this[kInstrumentation];
+          const [request2] = args;
+          if (instrumentation2.isEnabled() === false) {
+            return handler.call(this, ...args);
+          }
+          const ctx = request2[kRequestContext] ?? context.active();
+          const span = instrumentation2.tracer.startSpan(
+            `handler - ${handler.name?.length > 0 ? handler.name : this.pluginName ?? ANONYMOUS_FUNCTION_NAME}`,
+            {
+              attributes: spanAttributes
+            },
+            ctx
+          );
+          return context.with(
+            trace.setSpan(ctx, span),
+            function() {
+              try {
+                const res = handler.call(this, ...args);
+                if (typeof res?.then === "function") {
+                  return res.then(
+                    (result) => {
+                      span.end();
+                      return result;
+                    },
+                    (error4) => {
+                      span.setStatus({
+                        code: SpanStatusCode.ERROR,
+                        message: error4.message
+                      });
+                      span.recordException(error4);
+                      span.end();
+                      return Promise.reject(error4);
+                    }
+                  );
+                }
+                span.end();
+                return res;
+              } catch (error4) {
+                span.setStatus({
+                  code: SpanStatusCode.ERROR,
+                  message: error4.message
+                });
+                span.recordException(error4);
+                span.end();
+                throw error4;
+              }
+            },
+            this
+          );
+        };
+      }
+    }
+  }
+};
+

@@ -1,0 +1,206 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/node-fetch/SentryNodeFetchInstrumentation.js
+function addRequestBreadcrumb(request3, response) {
+  const data = getBreadcrumbData(request3);
+  const statusCode = response.statusCode;
+  const level = getBreadcrumbLogLevelFromHttpStatusCode(statusCode);
+  addBreadcrumb(
+    {
+      category: "http",
+      data: {
+        status_code: statusCode,
+        ...data
+      },
+      type: "http",
+      level
+    },
+    {
+      event: "response",
+      request: request3,
+      response
+    }
+  );
+}
+function getBreadcrumbData(request3) {
+  try {
+    const url3 = getAbsoluteUrl(request3.origin, request3.path);
+    const parsedUrl = parseUrl(url3);
+    const data = {
+      url: getSanitizedUrlString(parsedUrl),
+      "http.method": request3.method || "GET"
+    };
+    if (parsedUrl.search) {
+      data["http.query"] = parsedUrl.search;
+    }
+    if (parsedUrl.hash) {
+      data["http.fragment"] = parsedUrl.hash;
+    }
+    return data;
+  } catch {
+    return {};
+  }
+}
+function getAbsoluteUrl(origin, path19 = "/") {
+  try {
+    const url3 = new URL(path19, origin);
+    return url3.toString();
+  } catch {
+    const url3 = `${origin}`;
+    if (url3.endsWith("/") && path19.startsWith("/")) {
+      return `${url3}${path19.slice(1)}`;
+    }
+    if (!url3.endsWith("/") && !path19.startsWith("/")) {
+      return `${url3}/${path19.slice(1)}`;
+    }
+    return `${url3}${path19}`;
+  }
+}
+var import_core28, import_instrumentation2, diagch, SENTRY_TRACE_HEADER2, SENTRY_BAGGAGE_HEADER2, BAGGAGE_HEADER_REGEX, SentryNodeFetchInstrumentation;
+var init_SentryNodeFetchInstrumentation = __esm({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/integrations/node-fetch/SentryNodeFetchInstrumentation.js"() {
+    init_esm2();
+    import_core28 = __toESM(require_src4(), 1);
+    import_instrumentation2 = __toESM(require_src10(), 1);
+    init_esm22();
+    init_esm24();
+    diagch = __toESM(require("diagnostics_channel"), 1);
+    init_nodeVersion();
+    init_baggage2();
+    SENTRY_TRACE_HEADER2 = "sentry-trace";
+    SENTRY_BAGGAGE_HEADER2 = "baggage";
+    BAGGAGE_HEADER_REGEX = /baggage: (.*)\r\n/;
+    SentryNodeFetchInstrumentation = class extends import_instrumentation2.InstrumentationBase {
+      // Keep ref to avoid https://github.com/nodejs/node/issues/42170 bug and for
+      // unsubscribing.
+      constructor(config3 = {}) {
+        super("@sentry/instrumentation-node-fetch", SDK_VERSION, config3);
+        this._channelSubs = [];
+        this._propagationDecisionMap = new LRUMap(100);
+        this._ignoreOutgoingRequestsMap = /* @__PURE__ */ new WeakMap();
+      }
+      /** No need to instrument files/modules. */
+      init() {
+        return void 0;
+      }
+      /** Disable the instrumentation. */
+      disable() {
+        super.disable();
+        this._channelSubs.forEach((sub) => sub.unsubscribe());
+        this._channelSubs = [];
+      }
+      /** Enable the instrumentation. */
+      enable() {
+        super.enable();
+        this._channelSubs = this._channelSubs || [];
+        if (this._channelSubs.length > 0) {
+          return;
+        }
+        this._subscribeToChannel("undici:request:create", this._onRequestCreated.bind(this));
+        this._subscribeToChannel("undici:request:headers", this._onResponseHeaders.bind(this));
+      }
+      /**
+       * This method is called when a request is created.
+       * You can still mutate the request here before it is sent.
+       */
+      _onRequestCreated({ request: request3 }) {
+        const config3 = this.getConfig();
+        const enabled = config3.enabled !== false;
+        if (!enabled) {
+          return;
+        }
+        const shouldIgnore = this._shouldIgnoreOutgoingRequest(request3);
+        this._ignoreOutgoingRequestsMap.set(request3, shouldIgnore);
+        if (shouldIgnore) {
+          return;
+        }
+        const url3 = getAbsoluteUrl(request3.origin, request3.path);
+        const tracePropagationTargets = getClient()?.getOptions().tracePropagationTargets;
+        const addedHeaders = shouldPropagateTraceForUrl(url3, tracePropagationTargets, this._propagationDecisionMap) ? getTraceData() : void 0;
+        if (!addedHeaders) {
+          return;
+        }
+        const { "sentry-trace": sentryTrace, baggage } = addedHeaders;
+        if (Array.isArray(request3.headers)) {
+          const requestHeaders = request3.headers;
+          if (sentryTrace && !requestHeaders.includes(SENTRY_TRACE_HEADER2)) {
+            requestHeaders.push(SENTRY_TRACE_HEADER2, sentryTrace);
+          }
+          const existingBaggagePos = requestHeaders.findIndex((header) => header === SENTRY_BAGGAGE_HEADER2);
+          if (baggage && existingBaggagePos === -1) {
+            requestHeaders.push(SENTRY_BAGGAGE_HEADER2, baggage);
+          } else if (baggage) {
+            const existingBaggage = requestHeaders[existingBaggagePos + 1];
+            const merged = mergeBaggageHeaders(existingBaggage, baggage);
+            if (merged) {
+              requestHeaders[existingBaggagePos + 1] = merged;
+            }
+          }
+        } else {
+          const requestHeaders = request3.headers;
+          if (sentryTrace && !requestHeaders.includes(`${SENTRY_TRACE_HEADER2}:`)) {
+            request3.headers += `${SENTRY_TRACE_HEADER2}: ${sentryTrace}\r
+`;
+          }
+          const existingBaggage = request3.headers.match(BAGGAGE_HEADER_REGEX)?.[1];
+          if (baggage && !existingBaggage) {
+            request3.headers += `${SENTRY_BAGGAGE_HEADER2}: ${baggage}\r
+`;
+          } else if (baggage) {
+            const merged = mergeBaggageHeaders(existingBaggage, baggage);
+            if (merged) {
+              request3.headers = request3.headers.replace(BAGGAGE_HEADER_REGEX, `baggage: ${merged}\r
+`);
+            }
+          }
+        }
+      }
+      /**
+       * This method is called when a response is received.
+       */
+      _onResponseHeaders({ request: request3, response }) {
+        const config3 = this.getConfig();
+        const enabled = config3.enabled !== false;
+        if (!enabled) {
+          return;
+        }
+        const _breadcrumbs = config3.breadcrumbs;
+        const breadCrumbsEnabled = typeof _breadcrumbs === "undefined" ? true : _breadcrumbs;
+        const shouldIgnore = this._ignoreOutgoingRequestsMap.get(request3);
+        if (breadCrumbsEnabled && !shouldIgnore) {
+          addRequestBreadcrumb(request3, response);
+        }
+      }
+      /** Subscribe to a diagnostics channel. */
+      _subscribeToChannel(diagnosticChannel, onMessage) {
+        const useNewSubscribe = NODE_MAJOR > 18 || NODE_MAJOR === 18 && NODE_MINOR >= 19;
+        let unsubscribe2;
+        if (useNewSubscribe) {
+          diagch.subscribe?.(diagnosticChannel, onMessage);
+          unsubscribe2 = () => diagch.unsubscribe?.(diagnosticChannel, onMessage);
+        } else {
+          const channel3 = diagch.channel(diagnosticChannel);
+          channel3.subscribe(onMessage);
+          unsubscribe2 = () => channel3.unsubscribe(onMessage);
+        }
+        this._channelSubs.push({
+          name: diagnosticChannel,
+          unsubscribe: unsubscribe2
+        });
+      }
+      /**
+       * Check if the given outgoing request should be ignored.
+       */
+      _shouldIgnoreOutgoingRequest(request3) {
+        if ((0, import_core28.isTracingSuppressed)(context.active())) {
+          return true;
+        }
+        const url3 = getAbsoluteUrl(request3.origin, request3.path);
+        const ignoreOutgoingRequests = this.getConfig().ignoreOutgoingRequests;
+        if (typeof ignoreOutgoingRequests !== "function" || !url3) {
+          return false;
+        }
+        return ignoreOutgoingRequests(url3);
+      }
+    };
+  }
+});
+

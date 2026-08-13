@@ -1,0 +1,26 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@opentelemetry+otlp-transformer@0.208.0_@opentelemetry+api@1.9.0/node_modules/@opentelemetry/otlp-transformer/build/src/metrics/json/metrics.js
+var require_metrics2 = __commonJS({
+  "../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@opentelemetry+otlp-transformer@0.208.0_@opentelemetry+api@1.9.0/node_modules/@opentelemetry/otlp-transformer/build/src/metrics/json/metrics.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.JsonMetricsSerializer = void 0;
+    var internal_1 = require_internal4();
+    exports2.JsonMetricsSerializer = {
+      serializeRequest: (arg) => {
+        const request3 = (0, internal_1.createExportMetricsServiceRequest)([arg], {
+          useLongBits: false
+        });
+        const encoder = new TextEncoder();
+        return encoder.encode(JSON.stringify(request3));
+      },
+      deserializeResponse: (arg) => {
+        if (arg.length === 0) {
+          return {};
+        }
+        const decoder = new TextDecoder();
+        return JSON.parse(decoder.decode(arg));
+      }
+    };
+  }
+});
+

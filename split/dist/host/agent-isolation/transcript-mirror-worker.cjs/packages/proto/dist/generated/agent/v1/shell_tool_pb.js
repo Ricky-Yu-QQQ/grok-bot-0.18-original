@@ -1,0 +1,112 @@
+// ../packages/proto/dist/generated/agent/v1/shell_tool_pb.js
+var ShellToolCall = class _ShellToolCall extends Message {
+  constructor(data) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _ShellToolCall().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _ShellToolCall().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _ShellToolCall().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_ShellToolCall, a, b);
+  }
+};
+ShellToolCall.runtime = proto3;
+ShellToolCall.typeName = "agent.v1.ShellToolCall";
+ShellToolCall.fields = proto3.util.newFieldList(() => [
+  { no: 1, name: "args", kind: "message", T: ShellArgs },
+  { no: 2, name: "result", kind: "message", T: ShellResult },
+  { no: 3, name: "description", kind: "scalar", T: 9, opt: true }
+]);
+var ShellToolCallStdoutDelta = class _ShellToolCallStdoutDelta extends Message {
+  constructor(data) {
+    super();
+    this.content = "";
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _ShellToolCallStdoutDelta().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _ShellToolCallStdoutDelta().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _ShellToolCallStdoutDelta().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_ShellToolCallStdoutDelta, a, b);
+  }
+};
+ShellToolCallStdoutDelta.runtime = proto3;
+ShellToolCallStdoutDelta.typeName = "agent.v1.ShellToolCallStdoutDelta";
+ShellToolCallStdoutDelta.fields = proto3.util.newFieldList(() => [
+  {
+    no: 1,
+    name: "content",
+    kind: "scalar",
+    T: 9
+    /* ScalarType.STRING */
+  }
+]);
+var ShellToolCallStderrDelta = class _ShellToolCallStderrDelta extends Message {
+  constructor(data) {
+    super();
+    this.content = "";
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _ShellToolCallStderrDelta().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _ShellToolCallStderrDelta().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _ShellToolCallStderrDelta().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_ShellToolCallStderrDelta, a, b);
+  }
+};
+ShellToolCallStderrDelta.runtime = proto3;
+ShellToolCallStderrDelta.typeName = "agent.v1.ShellToolCallStderrDelta";
+ShellToolCallStderrDelta.fields = proto3.util.newFieldList(() => [
+  {
+    no: 1,
+    name: "content",
+    kind: "scalar",
+    T: 9
+    /* ScalarType.STRING */
+  }
+]);
+var ShellToolCallDelta = class _ShellToolCallDelta extends Message {
+  constructor(data) {
+    super();
+    this.delta = { case: void 0 };
+    proto3.util.initPartial(data, this);
+  }
+  static fromBinary(bytes, options) {
+    return new _ShellToolCallDelta().fromBinary(bytes, options);
+  }
+  static fromJson(jsonValue, options) {
+    return new _ShellToolCallDelta().fromJson(jsonValue, options);
+  }
+  static fromJsonString(jsonString, options) {
+    return new _ShellToolCallDelta().fromJsonString(jsonString, options);
+  }
+  static equals(a, b) {
+    return proto3.util.equals(_ShellToolCallDelta, a, b);
+  }
+};
+ShellToolCallDelta.runtime = proto3;
+ShellToolCallDelta.typeName = "agent.v1.ShellToolCallDelta";
+ShellToolCallDelta.fields = proto3.util.newFieldList(() => [
+  { no: 1, name: "stdout", kind: "message", T: ShellToolCallStdoutDelta, oneof: "delta" },
+  { no: 2, name: "stderr", kind: "message", T: ShellToolCallStderrDelta, oneof: "delta" }
+]);
+

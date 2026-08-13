@@ -1,0 +1,90 @@
+// ../../../../../../../../../private/tmp/buildkite-job-019ff710-bd2c-4a26-bac1-9ae57ec032d3/sand-release-build-019ff710-bd2c-4a26-bac1-9ae57ec032d3.KlMW8H97/pnpm-virtual-store/@sentry+node-core@10.17.0_@opentelemetry+api@1.9.0_@opentelemetry+context-async-hooks@2_dc00fd9bd701785c917164597aaf62a2/node_modules/@sentry/node-core/build/esm/transports/http.js
+var GZIP_THRESHOLD = 1024 * 32;
+function streamFromBody(body) {
+  return new import_node_stream2.Readable({
+    read() {
+      this.push(body);
+      this.push(null);
+    }
+  });
+}
+function makeNodeTransport(options) {
+  let urlSegments;
+  try {
+    urlSegments = new URL(options.url);
+  } catch (e) {
+    consoleSandbox(() => {
+      console.warn(
+        "[@sentry/node]: Invalid dsn or tunnel option, will not send any events. The tunnel option must be a full URL when used."
+      );
+    });
+    return createTransport(options, () => Promise.resolve({}));
+  }
+  const isHttps = urlSegments.protocol === "https:";
+  const proxy = applyNoProxyOption(
+    urlSegments,
+    options.proxy || (isHttps ? process.env.https_proxy : void 0) || process.env.http_proxy
+  );
+  const nativeHttpModule = isHttps ? https : http3;
+  const keepAlive = options.keepAlive === void 0 ? false : options.keepAlive;
+  const agent = proxy ? new HttpsProxyAgent(proxy) : new nativeHttpModule.Agent({ keepAlive, maxSockets: 30, timeout: 2e3 });
+  const requestExecutor = createRequestExecutor(options, options.httpModule ?? nativeHttpModule, agent);
+  return createTransport(options, requestExecutor);
+}
+function applyNoProxyOption(transportUrlSegments, proxy) {
+  const { no_proxy } = process.env;
+  const urlIsExemptFromProxy = no_proxy?.split(",").some(
+    (exemption) => transportUrlSegments.host.endsWith(exemption) || transportUrlSegments.hostname.endsWith(exemption)
+  );
+  if (urlIsExemptFromProxy) {
+    return void 0;
+  } else {
+    return proxy;
+  }
+}
+function createRequestExecutor(options, httpModule, agent) {
+  const { hostname: hostname6, pathname, port, protocol, search } = new URL(options.url);
+  return function makeRequest(request2) {
+    return new Promise((resolve14, reject2) => {
+      suppressTracing(() => {
+        let body = streamFromBody(request2.body);
+        const headers = { ...options.headers };
+        if (request2.body.length > GZIP_THRESHOLD) {
+          headers["content-encoding"] = "gzip";
+          body = body.pipe((0, import_node_zlib.createGzip)());
+        }
+        const req = httpModule.request(
+          {
+            method: "POST",
+            agent,
+            headers,
+            hostname: hostname6,
+            path: `${pathname}${search}`,
+            port,
+            protocol,
+            ca: options.caCerts
+          },
+          (res) => {
+            res.on("data", () => {
+            });
+            res.on("end", () => {
+            });
+            res.setEncoding("utf8");
+            const retryAfterHeader = res.headers["retry-after"] ?? null;
+            const rateLimitsHeader = res.headers["x-sentry-rate-limits"] ?? null;
+            resolve14({
+              statusCode: res.statusCode,
+              headers: {
+                "retry-after": retryAfterHeader,
+                "x-sentry-rate-limits": Array.isArray(rateLimitsHeader) ? rateLimitsHeader[0] || null : rateLimitsHeader
+              }
+            });
+          }
+        );
+        req.on("error", reject2);
+        body.pipe(req);
+      });
+    });
+  };
+}
+

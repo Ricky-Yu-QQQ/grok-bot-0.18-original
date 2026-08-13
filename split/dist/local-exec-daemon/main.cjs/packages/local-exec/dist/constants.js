@@ -1,0 +1,4 @@
+// ../packages/local-exec/dist/constants.js
+var MAX_BUFFER_SIZE = 1048576;
+var MAX_OFS_FILE_SIZE = 50 * 1024 * 1024;
+
